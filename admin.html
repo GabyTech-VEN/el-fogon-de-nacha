@@ -294,7 +294,7 @@ const NIVELES = [
   { nombre: 'Brasa', min: 300, mult: 1.25, icono: '🔥' },
   { nombre: 'Fogón Mayor', min: 800, mult: 1.5, icono: '👑' }
 ];
-const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Especiales de Temporada'];
+const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Pescados', 'Especiales de Temporada'];
 
 const S = { config: {}, menu: {}, pedidos: {}, fidelidad: { puntos_por_cada_1000: 1, bono_bienvenida: 20 }, recompensas: {}, clientes: {}, puntos: {}, filtro: 'pendiente', vista: 'pedidos', primeraCargaPedidos: true };
 let FB = null;
@@ -525,6 +525,8 @@ function formPlato(id) {
         <option value="co-ve" ${p.origen === 'co-ve' ? 'selected' : ''}>🇨🇴🇻🇪 De las dos</option>
       </select>
       <label class="l" for="pImg">URL de la imagen (opcional)</label><input class="campo" id="pImg" type="url" placeholder="https://… (si está vacío se muestra un ícono)" value="${esc(p.imagen)}">
+      <label class="l" for="pContornos">Acompañantes para elegir (separados por coma)</label><input class="campo" id="pContornos" placeholder="Ej: Arroz, Pasta, Yuca (vacío = no pregunta)" value="${esc(Array.isArray(p.contornos) ? p.contornos.join(', ') : (p.contornos || ''))}">
+      <div class="fila" style="margin-top:14px"><div class="t"><b>Plato ocasional</b><small>Muestra la etiqueta “Solo algunos días”</small></div><label class="sw"><input type="checkbox" id="pOcasional" ${p.ocasional ? 'checked' : ''}><i></i></label></div>
       <div class="fila" style="margin-top:14px"><div class="t"><b>Disponible hoy</b></div><label class="sw"><input type="checkbox" id="pDisp" ${p.disponible ? 'checked' : ''}><i></i></label></div>
       <div class="acciones"><button type="button" class="btn b-lin" id="pCancelar" style="flex:1">Cancelar</button><button class="btn b-pri" type="submit" style="flex:1">Guardar</button></div>
     </form>`);
@@ -538,7 +540,9 @@ function formPlato(id) {
       categoria: $('#pCat').value.trim(),
       imagen: $('#pImg').value.trim(),
       origen: $('#pOrigen').value,
-      disponible: $('#pDisp').checked
+      disponible: $('#pDisp').checked,
+      contornos: $('#pContornos').value.split(',').map(x => x.trim()).filter(Boolean),
+      ocasional: $('#pOcasional').checked
     };
     if (!datos.nombre || !datos.categoria) { toast('Nombre y categoría son obligatorios.'); return; }
     // Si la foto no cambió se conserva su crédito; si Nacha pone su propia foto, el crédito se quita
@@ -577,7 +581,7 @@ function renderPedidos() {
         <span>💳 ${esc(p.pago)}</span>
         ${p.notas ? `<span>📝 ${esc(p.notas)}</span>` : ''}
       </div>
-      <ul>${(p.items || []).map(i => `<li>• ${i.cantidad} x ${esc(i.nombre)} — ${pesos(i.precio * i.cantidad)}</li>`).join('')}</ul>
+      <ul>${(p.items || []).map(i => `<li>• ${i.cantidad} x ${esc(i.nombre)}${i.contorno ? ` <b>(con ${esc(i.contorno)})</b>` : ''} — ${pesos(i.precio * i.cantidad)}</li>`).join('')}</ul>
       ${p.recompensa ? `<span class="recomp-tag">🎁 ${esc(p.recompensa.nombre)} · −${pesos(p.descuento)} · usa ${p.recompensa.puntos} pts</span>` : ''}
       ${faltan ? `<div class="alerta">⚠️ El cliente ya no tiene puntos suficientes para esta recompensa (tiene ${pts.saldo || 0}). Si confirmas, su saldo quedará en 0.</div>` : ''}
       <div class="tot"><span>Total</span><span>${pesos(p.total)}</span></div>
