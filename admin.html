@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · El Fogón de Nacha</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1512">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --carbon:#1c1512; --carbon-2:#2a201b; --carbon-3:#3b2d26;
+  --terracota:#c4552d; --terracota-2:#e06a3b;
+  --crema:#f7ecd9; --crema-2:#efe0c6; --papel:#fffaf1;
+  --dorado:#e2a93b; --dorado-2:#f4c868;
+  --texto:#2b1d16; --muted:#7d6858; --linea:#e6d5ba;
+  --ok:#3f8f4f; --err:#b3392b;
+  --titulo:Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--crema);color:var(--texto);line-height:1.45;min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+.oculto{display:none!important}
+
+/* Pantallas de acceso */
+.acceso{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 90% at 50% 120%,#7a2e14 0%,#3b1d12 38%,var(--carbon) 75%);color:var(--crema)}
+.caja{width:100%;max-width:360px;text-align:center}
+.caja img{width:76px;height:76px;border-radius:20px;margin:0 auto 14px}
+.caja h1{font-family:var(--titulo);font-size:1.6rem}
+.caja p{color:#e3d1b6;font-size:.92rem;margin-top:4px}
+.pin-puntos{display:flex;justify-content:center;gap:14px;margin:26px 0}
+.pin-puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--dorado-2)}
+.pin-puntos i.lleno{background:var(--dorado-2)}
+.pin-puntos.error{animation:temblor .4s}
+@keyframes temblor{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:280px;margin:0 auto}
+.teclado button{height:64px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:1.5rem;font-weight:700}
+.teclado button:active{background:rgba(255,255,255,.2)}
+.caja .campo{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--crema);margin-top:10px}
+.caja .campo::placeholder{color:#bfa98f}
+.caja .error{color:#ffb3a3}
+
+/* App */
+.top{position:sticky;top:0;z-index:30;background:var(--carbon);color:var(--crema);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px}
+.top img{width:34px;height:34px;border-radius:10px}
+.top b{font-family:var(--titulo);font-size:1.08rem;flex:1}
+.top a,.top button{font-size:.82rem;font-weight:700;padding:7px 11px;border-radius:10px;background:var(--carbon-3);color:var(--crema);text-decoration:none}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--papel);border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{padding:10px 4px 9px;font-size:.74rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button span{font-size:1.25rem}
+.nav button.activo{color:var(--terracota)}
+.badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--terracota);color:#fff;font-size:.68rem;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+main{max-width:860px;margin:0 auto;padding:16px}
+h2{font-family:var(--titulo);font-size:1.4rem;margin:6px 0 12px}
+h3{font-size:1rem;margin:18px 0 8px}
+.tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:16px;margin-bottom:12px}
+.fila{display:flex;align-items:center;gap:12px}
+.fila .t{flex:1;min-width:0}
+.fila .t b{display:block}
+.fila .t small{color:var(--muted);font-size:.82rem}
+.campo{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--linea);background:#fff;outline:none}
+.campo:focus{border-color:var(--terracota)}
+textarea.campo{min-height:70px;resize:vertical}
+label.l{display:block;font-weight:700;font-size:.84rem;margin:12px 0 5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;font-weight:700;font-size:.92rem}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.b-pri{background:var(--terracota);color:#fff}
+.b-osc{background:var(--carbon);color:var(--crema)}
+.b-ok{background:var(--ok);color:#fff}
+.b-lin{border:1.5px solid var(--linea);background:#fff}
+.b-err{background:#f6dcd6;color:var(--err)}
+.b-dor{background:linear-gradient(180deg,var(--dorado-2),var(--dorado));color:var(--carbon)}
+.bloque{width:100%}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Interruptor */
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#d9c7ad;transition:.2s;cursor:pointer}
+.sw i::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::before{transform:translateX(22px)}
+.grande-estado{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;color:#fff;margin-bottom:12px}
+.grande-estado.abierto{background:linear-gradient(135deg,#2f7a3e,#3f8f4f)}
+.grande-estado.cerrado{background:linear-gradient(135deg,#8b2a1c,#b3392b)}
+.grande-estado b{font-size:1.3rem;display:block}
+.grande-estado .t{flex:1}
+
+/* Menú */
+.plato{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--linea)}
+.plato:last-child{border-bottom:0}
+.plato .t{flex:1;min-width:0}
+.plato .t b{display:block;font-size:.95rem}
+.plato .t small{color:var(--muted)}
+.plato.apagado .t{opacity:.55}
+.ico-btn{width:38px;height:38px;border-radius:11px;background:var(--crema-2);display:grid;place-items:center;font-size:1rem;flex:none}
+.cat-cab{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
+.cat-cab b{font-family:var(--titulo);font-size:1.1rem;flex:1}
+.cat-cab small{color:var(--muted)}
+.buscador{margin-bottom:12px}
+
+/* Pedidos */
+.filtros{display:flex;gap:6px;margin-bottom:12px;background:var(--crema-2);padding:4px;border-radius:13px}
+.filtros button{flex:1;padding:9px;border-radius:10px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.filtros button.activo{background:var(--papel);color:var(--texto)}
+.pedido .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pedido .cab b{font-size:1.05rem}
+.pedido ul{list-style:none;margin:10px 0;font-size:.9rem}
+.pedido li{padding:2px 0}
+.pedido .meta{font-size:.85rem;color:var(--muted);display:grid;gap:2px}
+.pedido .tot{display:flex;justify-content:space-between;font-weight:800;margin-top:8px;border-top:1px solid var(--linea);padding-top:8px}
+.est{font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:7px;text-transform:uppercase;letter-spacing:.4px}
+.est.pendiente{background:#fbecc6;color:#7a5200}
+.est.entregado{background:#dcefdc;color:#235c2f}
+.est.cancelado{background:#f4dcd7;color:#8b2a1c}
+.alerta{background:#fbe3dc;border:1px solid #f0bfb1;color:#7a2a1c;border-radius:12px;padding:9px 11px;font-size:.84rem;margin-top:8px}
+.recomp-tag{display:inline-block;background:#fff1cf;color:#6b4500;font-weight:700;font-size:.8rem;padding:4px 8px;border-radius:8px;margin-top:6px}
+.vacio{text-align:center;color:var(--muted);padding:26px;border:1px dashed var(--linea);border-radius:16px;background:var(--papel)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.2rem}
+.stat small{color:var(--muted);font-size:.74rem}
+
+/* Modal */
+.capa{position:fixed;inset:0;z-index:60;background:rgba(20,14,11,.55);display:grid;place-items:end center;opacity:0;pointer-events:none;transition:opacity .2s}
+.capa.abierta{opacity:1;pointer-events:auto}
+.modal{background:var(--crema);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:transform .25s}
+.capa.abierta .modal{transform:none}
+.modal h2{margin-top:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);z-index:100;background:var(--carbon);color:var(--crema);padding:11px 16px;border-radius:12px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 32px);text-align:center}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+code{background:var(--crema-2);padding:2px 6px;border-radius:6px;font-size:.85em;word-break:break-all}
+@media (min-width:720px){ .capa{place-items:center} .modal{border-radius:22px} }
+</style>
+</head>
+<body>
+
+<!-- 1) PIN -->
+<section class="acceso" id="pantallaPin">
+  <div class="caja">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Panel de Nacha</h1>
+    <p>Ingresa tu PIN para continuar</p>
+    <div class="pin-puntos" id="pinPuntos"><i></i><i></i><i></i><i></i></div>
+    <div class="teclado" id="teclado">
+      <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+      <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+      <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+      <button data-d="borrar" aria-label="Borrar">⌫</button><button data-d="0">0</button><button data-d="limpiar" aria-label="Limpiar">✕</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2) Cuenta de administrador de Firebase (una sola vez por dispositivo) -->
+<section class="acceso oculto" id="pantallaLogin">
+  <div class="caja">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Cuenta administradora</h1>
+    <p>Solo la primera vez en este dispositivo. Usa el correo administrador creado en Firebase.</p>
+    <form id="formLogin">
+      <input class="campo" id="lEmail" type="email" placeholder="Correo administrador" autocomplete="username" required>
+      <input class="campo" id="lPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+      <p class="error" id="lError" style="min-height:1.2em;margin-top:8px;font-size:.85rem"></p>
+      <button class="btn b-dor bloque" type="submit" style="margin-top:6px">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- 3) Panel -->
+<div id="app" class="oculto">
+  <header class="top">
+    <img src="icons/icon-192.png" alt="">
+    <b>Panel · Fogón de Nacha</b>
+    <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+    <button id="btnBloquear" title="Bloquear panel">🔒</button>
+  </header>
+
+  <main>
+    <!-- PEDIDOS -->
+    <section data-vista="pedidos">
+      <h2>Pedidos del Club</h2>
+      <div class="stats" id="stats"></div>
+      <div class="filtros" id="filtrosPedidos">
+        <button class="activo" data-filtro="pendiente">Pendientes</button>
+        <button data-filtro="entregado">Entregados</button>
+        <button data-filtro="todos">Todos</button>
+      </div>
+      <div id="listaPedidos"></div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:10px">Aquí aparecen los pedidos de clientes con sesión iniciada. Al marcar “Entregado” se suman sus puntos (y se descuentan los que canjeó). Los pedidos de invitados llegan solo por WhatsApp.</p>
+    </section>
+
+    <!-- MENÚ -->
+    <section data-vista="menu" class="oculto">
+      <h2>Menú de hoy</h2>
+      <div class="acciones" style="margin:0 0 12px">
+        <button class="btn b-pri" data-accion="nuevo-plato">＋ Nuevo plato</button>
+        <button class="btn b-lin" data-accion="todos-disp" data-valor="1">✅ Todo disponible</button>
+        <button class="btn b-lin" data-accion="todos-disp" data-valor="0">⛔ Nada disponible</button>
+      </div>
+      <input class="campo buscador" id="buscar" placeholder="🔎 Buscar plato…">
+      <div id="listaMenu"></div>
+    </section>
+
+    <!-- ESTADO -->
+    <section data-vista="estado" class="oculto">
+      <h2>Estado del restaurante</h2>
+      <div class="grande-estado" id="cajaAbierto">
+        <div class="t"><b id="txtAbierto">Abierto</b><small>Los clientes pueden enviar pedidos</small></div>
+        <label class="sw"><input type="checkbox" id="cfgAbierto"><i></i></label>
+      </div>
+      <div class="tarjeta">
+        <div class="fila">
+          <div class="t"><b>Ocultar platos no disponibles</b><small>Si está apagado, se muestran al final como “No disponible hoy”.</small></div>
+          <label class="sw"><input type="checkbox" id="cfgOcultar"><i></i></label>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <label class="l" for="cfgHorario" style="margin-top:0">Horario</label>
+        <input class="campo" id="cfgHorario" placeholder="Todos los días · Día y noche">
+        <label class="l" for="cfgWhatsapp">WhatsApp de pedidos (con indicativo, sin +)</label>
+        <input class="campo" id="cfgWhatsapp" inputmode="numeric" placeholder="573176922034">
+        <button class="btn b-osc bloque" style="margin-top:14px" data-accion="guardar-config">Guardar horario y WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- CLUB -->
+    <section data-vista="club" class="oculto">
+      <h2>Club de puntos</h2>
+      <div class="tarjeta">
+        <b>Reglas de puntos</b>
+        <div class="dos">
+          <div><label class="l" for="fidPuntos">Puntos por cada $1.000</label><input class="campo" id="fidPuntos" type="number" min="0" step="0.5"></div>
+          <div><label class="l" for="fidBono">Bono de bienvenida</label><input class="campo" id="fidBono" type="number" min="0" step="1"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Niveles: ✨ Chispa (x1) · 🔥 Brasa desde 300 pts acumulados (x1.25) · 👑 Fogón Mayor desde 800 (x1.5).</p>
+        <button class="btn b-osc bloque" style="margin-top:12px" data-accion="guardar-fidelidad">Guardar reglas</button>
+      </div>
+
+      <div class="tarjeta">
+        <div class="fila"><b class="t">Recompensas</b><button class="btn b-pri" data-accion="nueva-recompensa">＋ Nueva</button></div>
+        <div id="listaRecompensas" style="margin-top:6px"></div>
+      </div>
+
+      <div class="tarjeta">
+        <b>Clientes del Club</b>
+        <input class="campo" id="buscarCliente" placeholder="🔎 Buscar por nombre o correo" style="margin-top:10px">
+        <div id="listaClientes" style="margin-top:6px"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button class="activo" data-ir="pedidos"><span>🧾</span>Pedidos<i class="badge oculto" id="badgePedidos">0</i></button>
+    <button data-ir="menu"><span>🍽️</span>Menú</button>
+    <button data-ir="estado"><span>🔥</span>Estado</button>
+    <button data-ir="club"><span>⭐</span>Club</button>
+  </nav>
+</div>
+
+<!-- Modal genérico -->
+<div class="capa" id="capa"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* =====================================================================
+   1) PEGA AQUÍ LAS MISMAS CREDENCIALES DE FIREBASE QUE EN index.html
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBMWSkrXK_ARVGEwEdINnb7Rdo9qIyl2KE",
+  authDomain: "el-fogon-de-nacha.firebaseapp.com",
+  databaseURL: "https://el-fogon-de-nacha-default-rtdb.firebaseio.com",
+  projectId: "el-fogon-de-nacha",
+  storageBucket: "el-fogon-de-nacha.firebasestorage.app",
+  messagingSenderId: "36939928383",
+  appId: "1:36939928383:web:88a8105c22dfc56332f98a"
+};
+/* 2) PIN DEL PANEL (cámbialo por uno tuyo de 4 dígitos) */
+const PIN_ADMIN = '1212';
+/* ===================================================================== */
+
+const RAIZ = 'fogon_nacha';
+const FIREBASE_VERSION = '10.12.2';
+const CONFIGURADO = !String(firebaseConfig.apiKey).startsWith('PEGA_AQUI');
+const NIVELES = [
+  { nombre: 'Chispa', min: 0, mult: 1, icono: '✨' },
+  { nombre: 'Brasa', min: 300, mult: 1.25, icono: '🔥' },
+  { nombre: 'Fogón Mayor', min: 800, mult: 1.5, icono: '👑' }
+];
+const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Especiales de Temporada'];
+
+const S = { config: {}, menu: {}, pedidos: {}, fidelidad: { puntos_por_cada_1000: 1, bono_bienvenida: 20 }, recompensas: {}, clientes: {}, puntos: {}, filtro: 'pendiente', vista: 'pedidos', primeraCargaPedidos: true };
+let FB = null;
+let escuchando = false;
+
+const $ = (s, el = document) => el.querySelector(s);
+const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const pesos = n => fmt.format(Math.round(Number(n) || 0)).replace(/\s/g, '');
+function esc(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('ver'), ms); }
+function fecha(ts) { return ts ? new Date(ts).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+function nivelDe(a) { let n = NIVELES[0]; for (const x of NIVELES) if ((a || 0) >= x.min) n = x; return n; }
+function sesionPin(v) { try { if (v === undefined) return sessionStorage.getItem('fogon_pin') === 'ok'; v ? sessionStorage.setItem('fogon_pin', 'ok') : sessionStorage.removeItem('fogon_pin'); } catch { return false; } }
+
+/* ---------- Modal ---------- */
+function abrirModal(html) { $('#modal').innerHTML = html; $('#capa').classList.add('abierta'); }
+function cerrarModal() { $('#capa').classList.remove('abierta'); }
+$('#capa').addEventListener('click', e => { if (e.target.id === 'capa') cerrarModal(); });
+function confirmar(titulo, texto, textoBoton = 'Sí, continuar', clase = 'b-err') {
+  return new Promise(res => {
+    abrirModal(`<h2>${esc(titulo)}</h2><p style="color:var(--muted)">${texto}</p>
+      <div class="acciones"><button class="btn b-lin" id="mNo" style="flex:1">Cancelar</button><button class="btn ${clase}" id="mSi" style="flex:1">${esc(textoBoton)}</button></div>`);
+    $('#mNo').onclick = () => { cerrarModal(); res(false); };
+    $('#mSi').onclick = () => { cerrarModal(); res(true); };
+  });
+}
+
+/* ---------- PIN ---------- */
+let pin = '';
+function pintarPin() { document.querySelectorAll('#pinPuntos i').forEach((i, k) => i.classList.toggle('lleno', k < pin.length)); }
+function teclaPin(d) {
+  if (d === 'borrar') pin = pin.slice(0, -1);
+  else if (d === 'limpiar') pin = '';
+  else if (pin.length < PIN_ADMIN.length) pin += d;
+  pintarPin();
+  if (pin.length === PIN_ADMIN.length) {
+    if (pin === PIN_ADMIN) { sesionPin(true); pin = ''; pintarPin(); siguientePaso(); }
+    else { const p = $('#pinPuntos'); p.classList.remove('error'); void p.offsetWidth; p.classList.add('error'); setTimeout(() => { pin = ''; pintarPin(); }, 350); if (navigator.vibrate) navigator.vibrate(120); }
+  }
+}
+// Ajusta los puntos del PIN a su longitud
+$('#pinPuntos').innerHTML = '<i></i>'.repeat(PIN_ADMIN.length);
+$('#teclado').addEventListener('click', e => { const b = e.target.closest('button'); if (b) teclaPin(b.dataset.d); });
+document.addEventListener('keydown', e => {
+  if ($('#pantallaPin').classList.contains('oculto')) { if (e.key === 'Escape') cerrarModal(); return; }
+  if (/^\d$/.test(e.key)) teclaPin(e.key); else if (e.key === 'Backspace') teclaPin('borrar');
+});
+
+function mostrar(id) { ['pantallaPin', 'pantallaLogin', 'app'].forEach(x => $('#' + x).classList.toggle('oculto', x !== id)); }
+
+async function siguientePaso() {
+  if (!sesionPin()) { mostrar('pantallaPin'); return; }
+  if (!CONFIGURADO) {
+    mostrar('pantallaLogin');
+    $('#formLogin').innerHTML = `<p style="margin-top:16px;color:#ffd7c9">Falta conectar Firebase: pega tus credenciales en <b>firebaseConfig</b> dentro de admin.html.</p>`;
+    return;
+  }
+  if (!FB) await cargarFirebase();
+  const user = FB.auth.currentUser;
+  if (!user) { mostrar('pantallaLogin'); return; }
+  const esAdmin = (await FB.get(FB.ref(FB.db, `${RAIZ}/admins/${user.uid}`))).val() === true;
+  if (!esAdmin) {
+    mostrar('pantallaLogin');
+    $('#lError').innerHTML = `Esta cuenta no es administradora. Agrega en Firebase la ruta <code>${RAIZ}/admins/${esc(user.uid)}</code> con valor <code>true</code>.`;
+    await FB.signOut(FB.auth);
+    return;
+  }
+  mostrar('app');
+  iniciarEscuchas();
+}
+
+/* ---------- Firebase ---------- */
+async function cargarFirebase() {
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const [appMod, dbMod, authMod] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-database.js`), import(`${base}/firebase-auth.js`)]);
+  const app = appMod.initializeApp(firebaseConfig);
+  FB = { db: dbMod.getDatabase(app), auth: authMod.getAuth(app), ...dbMod, ...authMod };
+  await FB.auth.authStateReady();
+}
+$('#formLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#lError').textContent = '';
+  try {
+    await FB.signInWithEmailAndPassword(FB.auth, $('#lEmail').value.trim(), $('#lPass').value);
+    siguientePaso();
+  } catch (err) {
+    $('#lError').textContent = err.code === 'auth/invalid-credential' ? 'Correo o contraseña incorrectos.' : 'No se pudo ingresar: ' + (err.code || err.message);
+  }
+});
+
+function iniciarEscuchas() {
+  if (escuchando) return; escuchando = true;
+  const { ref, onValue, query, orderByChild, limitToLast, db } = FB;
+  onValue(ref(db, `${RAIZ}/config`), s => { S.config = s.val() || {}; renderEstado(); });
+  onValue(ref(db, `${RAIZ}/menu`), s => { S.menu = s.val() || {}; renderMenu(); });
+  onValue(ref(db, `${RAIZ}/fidelidad`), s => { S.fidelidad = { ...S.fidelidad, ...(s.val() || {}) }; renderClub(); });
+  onValue(ref(db, `${RAIZ}/recompensas`), s => { S.recompensas = s.val() || {}; renderClub(); });
+  onValue(ref(db, `${RAIZ}/clientes`), s => { S.clientes = s.val() || {}; renderClub(); });
+  onValue(ref(db, `${RAIZ}/puntos`), s => { S.puntos = s.val() || {}; renderClub(); renderPedidos(); });
+  onValue(query(ref(db, `${RAIZ}/pedidos`), orderByChild('fecha'), limitToLast(80)), s => {
+    const nuevos = s.val() || {};
+    if (!S.primeraCargaPedidos) {
+      const llegaron = Object.keys(nuevos).filter(k => !S.pedidos[k] && nuevos[k].estado === 'pendiente');
+      if (llegaron.length) { sonido(); toast(`🔔 ${llegaron.length > 1 ? llegaron.length + ' pedidos nuevos' : 'Nuevo pedido'} del Club`, 4000); }
+    }
+    S.primeraCargaPedidos = false;
+    S.pedidos = nuevos; renderPedidos();
+  });
+}
+function sonido() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .15); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .16); });
+  } catch { /* sin audio */ }
+}
+
+/* ---------- Navegación ---------- */
+document.querySelector('.nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]'); if (!b) return;
+  S.vista = b.dataset.ir;
+  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('activo', x === b));
+  document.querySelectorAll('[data-vista]').forEach(v => v.classList.toggle('oculto', v.dataset.vista !== S.vista));
+  window.scrollTo(0, 0);
+});
+$('#btnBloquear').addEventListener('click', () => { sesionPin(false); mostrar('pantallaPin'); });
+
+/* ---------- ESTADO ---------- */
+function renderEstado() {
+  const c = S.config;
+  $('#cfgAbierto').checked = !!c.abierto;
+  $('#cajaAbierto').className = 'grande-estado ' + (c.abierto ? 'abierto' : 'cerrado');
+  $('#txtAbierto').textContent = c.abierto ? '🟢 Abierto' : '🔴 Cerrado';
+  $('#cajaAbierto small').textContent = c.abierto ? 'Los clientes pueden enviar pedidos' : 'Los clientes ven el menú pero no pueden pedir';
+  $('#cfgOcultar').checked = c.ocultar_no_disponibles !== false;
+  if (document.activeElement !== $('#cfgHorario')) $('#cfgHorario').value = c.horario || '';
+  if (document.activeElement !== $('#cfgWhatsapp')) $('#cfgWhatsapp').value = c.whatsapp || '';
+}
+$('#cfgAbierto').addEventListener('change', e => guardar(`config/abierto`, e.target.checked, e.target.checked ? 'Restaurante ABIERTO 🟢' : 'Restaurante CERRADO 🔴'));
+$('#cfgOcultar').addEventListener('change', e => guardar(`config/ocultar_no_disponibles`, e.target.checked, e.target.checked ? 'Platos no disponibles ocultos' : 'Platos no disponibles visibles al final'));
+
+async function guardar(ruta, valor, msg) {
+  try { await FB.set(FB.ref(FB.db, `${RAIZ}/${ruta}`), valor); if (msg) toast(msg); }
+  catch (e) { console.error(e); toast('❌ No se pudo guardar: ' + (e.code || e.message)); }
+}
+
+/* ---------- MENÚ ---------- */
+function platos() { return Object.entries(S.menu).map(([id, p]) => ({ id, ...p })); }
+function categorias() {
+  const set = new Set(platos().map(p => p.categoria || 'Otros'));
+  ORDEN_CATEGORIAS.forEach(c => set.add(c));
+  return [...set].sort((a, b) => { const ia = ORDEN_CATEGORIAS.indexOf(a), ib = ORDEN_CATEGORIAS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+}
+function renderMenu() {
+  const filtro = $('#buscar').value.trim().toLowerCase();
+  const lista = platos().filter(p => !filtro || (p.nombre || '').toLowerCase().includes(filtro));
+  const disp = platos().filter(p => p.disponible).length;
+  let html = `<p style="font-size:.88rem;color:var(--muted);margin-bottom:10px"><b style="color:var(--texto)">${disp}</b> de ${platos().length} platos disponibles hoy</p>`;
+  const cats = categorias().filter(c => lista.some(p => (p.categoria || 'Otros') === c));
+  if (!cats.length) html += `<div class="vacio">No hay platos${filtro ? ' con ese nombre' : ''}.</div>`;
+  for (const c of cats) {
+    const items = lista.filter(p => (p.categoria || 'Otros') === c).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    html += `<div class="tarjeta"><div class="cat-cab"><b>${esc(c)}</b><small>${items.filter(p => p.disponible).length}/${items.length}</small></div>
+      ${items.map(p => `<div class="plato ${p.disponible ? '' : 'apagado'}">
+        <div class="t"><b>${esc(p.nombre)}</b><small>${pesos(p.precio)} · ${p.disponible ? 'Disponible' : 'No disponible'}${p.origen ? ' · ' + ({ co: '🇨🇴', ve: '🇻🇪', 'co-ve': '🇨🇴🇻🇪' }[p.origen] || '') : ''}</small></div>
+        <label class="sw" title="Disponible"><input type="checkbox" data-accion="toggle" data-id="${esc(p.id)}" ${p.disponible ? 'checked' : ''}><i></i></label>
+        <button class="ico-btn" data-accion="editar" data-id="${esc(p.id)}" title="Editar">✏️</button>
+        <button class="ico-btn" data-accion="eliminar" data-id="${esc(p.id)}" title="Eliminar">🗑️</button>
+      </div>`).join('')}</div>`;
+  }
+  $('#listaMenu').innerHTML = html;
+}
+$('#buscar').addEventListener('input', renderMenu);
+
+function siguienteIdPlato() {
+  const nums = Object.keys(S.menu).map(k => parseInt((k.match(/^plato_(\d+)$/) || [])[1], 10)).filter(n => !isNaN(n));
+  const n = (nums.length ? Math.max(...nums) : 0) + 1;
+  return 'plato_' + String(n).padStart(2, '0');
+}
+function formPlato(id) {
+  const p = id ? S.menu[id] : { nombre: '', descripcion: '', precio: '', categoria: '', imagen: '', origen: '', disponible: true };
+  abrirModal(`<h2>${id ? 'Editar plato' : 'Nuevo plato'}</h2>
+    <form id="formPlato">
+      <label class="l" for="pNombre">Nombre</label><input class="campo" id="pNombre" required value="${esc(p.nombre)}">
+      <label class="l" for="pDesc">Descripción</label><textarea class="campo" id="pDesc">${esc(p.descripcion)}</textarea>
+      <div class="dos">
+        <div><label class="l" for="pPrecio">Precio (COP)</label><input class="campo" id="pPrecio" type="number" min="0" step="500" required value="${esc(p.precio)}"></div>
+        <div><label class="l" for="pCat">Categoría</label><input class="campo" id="pCat" list="listaCats" required value="${esc(p.categoria)}"><datalist id="listaCats">${categorias().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+      </div>
+      <label class="l" for="pOrigen">Origen del plato (etiqueta con bandera)</label>
+      <select class="campo" id="pOrigen">
+        <option value="" ${!p.origen ? 'selected' : ''}>Sin etiqueta</option>
+        <option value="co" ${p.origen === 'co' ? 'selected' : ''}>🇨🇴 Colombiano</option>
+        <option value="ve" ${p.origen === 've' ? 'selected' : ''}>🇻🇪 Venezolano</option>
+        <option value="co-ve" ${p.origen === 'co-ve' ? 'selected' : ''}>🇨🇴🇻🇪 De las dos</option>
+      </select>
+      <label class="l" for="pImg">URL de la imagen (opcional)</label><input class="campo" id="pImg" type="url" placeholder="https://… (si está vacío se muestra un ícono)" value="${esc(p.imagen)}">
+      <div class="fila" style="margin-top:14px"><div class="t"><b>Disponible hoy</b></div><label class="sw"><input type="checkbox" id="pDisp" ${p.disponible ? 'checked' : ''}><i></i></label></div>
+      <div class="acciones"><button type="button" class="btn b-lin" id="pCancelar" style="flex:1">Cancelar</button><button class="btn b-pri" type="submit" style="flex:1">Guardar</button></div>
+    </form>`);
+  $('#pCancelar').onclick = cerrarModal;
+  $('#formPlato').onsubmit = async e => {
+    e.preventDefault();
+    const datos = {
+      nombre: $('#pNombre').value.trim(),
+      descripcion: $('#pDesc').value.trim(),
+      precio: Math.max(0, parseInt($('#pPrecio').value, 10) || 0),
+      categoria: $('#pCat').value.trim(),
+      imagen: $('#pImg').value.trim(),
+      origen: $('#pOrigen').value,
+      disponible: $('#pDisp').checked
+    };
+    if (!datos.nombre || !datos.categoria) { toast('Nombre y categoría son obligatorios.'); return; }
+    // Si la foto no cambió se conserva su crédito; si Nacha pone su propia foto, el crédito se quita
+    if (id && S.menu[id]?.credito && S.menu[id].imagen === datos.imagen) datos.credito = S.menu[id].credito;
+    const clave = id || siguienteIdPlato();
+    try { await FB.set(FB.ref(FB.db, `${RAIZ}/menu/${clave}`), datos); cerrarModal(); toast(id ? 'Plato actualizado ✅' : 'Plato agregado ✅'); }
+    catch (err) { toast('❌ No se pudo guardar: ' + (err.code || err.message)); }
+  };
+}
+
+/* ---------- PEDIDOS ---------- */
+function listaPedidos() { return Object.entries(S.pedidos).map(([id, p]) => ({ id, ...p })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0)); }
+function renderPedidos() {
+  const todos = listaPedidos();
+  const pend = todos.filter(p => p.estado === 'pendiente');
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const entHoy = todos.filter(p => p.estado === 'entregado' && (p.confirmado || p.fecha || 0) >= hoy.getTime());
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${pend.length}</b><small>Pendientes</small></div>
+    <div class="stat"><b>${entHoy.length}</b><small>Entregados hoy</small></div>
+    <div class="stat"><b>${pesos(entHoy.reduce((s, p) => s + (p.total || 0), 0))}</b><small>Ventas Club hoy</small></div>`;
+  const badge = $('#badgePedidos'); badge.textContent = pend.length; badge.classList.toggle('oculto', !pend.length);
+
+  const lista = S.filtro === 'todos' ? todos : todos.filter(p => p.estado === S.filtro);
+  if (!lista.length) { $('#listaPedidos').innerHTML = `<div class="vacio">${S.filtro === 'pendiente' ? 'No hay pedidos pendientes. 🙌' : 'No hay pedidos en esta lista.'}</div>`; return; }
+  $('#listaPedidos').innerHTML = lista.map(p => {
+    const pts = S.puntos[p.uid] || { saldo: 0, acumulado: 0 };
+    const niv = nivelDe(pts.acumulado);
+    const ganara = calcularPuntos(p.total, pts.acumulado);
+    const faltan = p.recompensa && p.estado === 'pendiente' && (pts.saldo || 0) < (p.recompensa.puntos || 0);
+    return `<div class="tarjeta pedido">
+      <div class="cab"><b>#${esc(p.codigo || p.id.slice(-6))}</b><span class="est ${esc(p.estado)}">${esc(p.estado)}</span><span style="margin-left:auto;font-size:.8rem;color:var(--muted)">${fecha(p.fecha)}</span></div>
+      <div class="meta" style="margin-top:6px">
+        <span>👤 <b style="color:var(--texto)">${esc(p.cliente?.nombre)}</b> · ${esc(p.cliente?.email || p.cliente?.telefono || '')} · ${niv.icono} ${niv.nombre} (${pts.saldo || 0} pts)</span>
+        <span>📦 ${esc(p.entrega)}${p.direccion ? ' · 📍 ' + esc(p.direccion) : ''}</span>
+        <span>💳 ${esc(p.pago)}</span>
+        ${p.notas ? `<span>📝 ${esc(p.notas)}</span>` : ''}
+      </div>
+      <ul>${(p.items || []).map(i => `<li>• ${i.cantidad} x ${esc(i.nombre)} — ${pesos(i.precio * i.cantidad)}</li>`).join('')}</ul>
+      ${p.recompensa ? `<span class="recomp-tag">🎁 ${esc(p.recompensa.nombre)} · −${pesos(p.descuento)} · usa ${p.recompensa.puntos} pts</span>` : ''}
+      ${faltan ? `<div class="alerta">⚠️ El cliente ya no tiene puntos suficientes para esta recompensa (tiene ${pts.saldo || 0}). Si confirmas, su saldo quedará en 0.</div>` : ''}
+      <div class="tot"><span>Total</span><span>${pesos(p.total)}</span></div>
+      ${p.estado === 'pendiente' ? `<div class="acciones">
+          <button class="btn b-ok" style="flex:2" data-accion="entregar" data-id="${esc(p.id)}">✅ Entregado · +${ganara} pts</button>
+          <button class="btn b-err" style="flex:1" data-accion="cancelar" data-id="${esc(p.id)}">Cancelar</button></div>`
+        : p.estado === 'entregado' ? `<p style="font-size:.85rem;color:var(--ok);font-weight:700;margin-top:8px">+${p.puntos_ganados || 0} pts sumados${p.puntos_canjeados ? ` · −${p.puntos_canjeados} pts canjeados` : ''}</p>` : ''}
+    </div>`;
+  }).join('');
+}
+function calcularPuntos(total, acumulado) {
+  const pc = Number(S.fidelidad.puntos_por_cada_1000) || 0;
+  return Math.floor(Math.floor((Number(total) || 0) / 1000) * pc * nivelDe(acumulado).mult);
+}
+$('#filtrosPedidos').addEventListener('click', e => {
+  const b = e.target.closest('[data-filtro]'); if (!b) return;
+  S.filtro = b.dataset.filtro;
+  document.querySelectorAll('#filtrosPedidos button').forEach(x => x.classList.toggle('activo', x === b));
+  renderPedidos();
+});
+
+async function entregarPedido(id, boton) {
+  const p = S.pedidos[id];
+  if (!p || p.estado !== 'pendiente') return;
+  boton.disabled = true;
+  try {
+    let ganados = 0, canjeados = 0;
+    // Transacción: suma y descuenta puntos de forma segura
+    await FB.runTransaction(FB.ref(FB.db, `${RAIZ}/puntos/${p.uid}`), actual => {
+      const cur = actual || { saldo: 0, acumulado: 0 };
+      ganados = calcularPuntos(p.total, cur.acumulado || 0);
+      canjeados = p.recompensa ? Math.min(Number(p.recompensa.puntos) || 0, cur.saldo || 0) : 0;
+      return { saldo: Math.max(0, (cur.saldo || 0) - canjeados + ganados), acumulado: (cur.acumulado || 0) + ganados };
+    });
+    const cambios = {};
+    const base = `${RAIZ}/pedidos/${id}`;
+    cambios[`${base}/estado`] = 'entregado';
+    cambios[`${base}/puntos_ganados`] = ganados;
+    cambios[`${base}/puntos_canjeados`] = canjeados;
+    cambios[`${base}/confirmado`] = FB.serverTimestamp();
+    const hist = `${RAIZ}/historial/${p.uid}`;
+    if (canjeados) cambios[`${hist}/${FB.push(FB.ref(FB.db, hist)).key}`] = { tipo: 'canje', puntos: -canjeados, detalle: `🎁 Canje: ${p.recompensa.nombre} (#${p.codigo})`, pedido: id, fecha: FB.serverTimestamp() };
+    if (ganados) cambios[`${hist}/${FB.push(FB.ref(FB.db, hist)).key}`] = { tipo: 'compra', puntos: ganados, detalle: `🍽️ Pedido #${p.codigo} · ${pesos(p.total)}`, pedido: id, fecha: FB.serverTimestamp() };
+    await FB.update(FB.ref(FB.db), cambios);
+    toast(`Pedido #${p.codigo} entregado · +${ganados} pts ⭐`);
+  } catch (e) {
+    console.error(e); boton.disabled = false; toast('❌ No se pudo confirmar: ' + (e.code || e.message));
+  }
+}
+
+/* ---------- CLUB ---------- */
+function renderClub() {
+  if (document.activeElement !== $('#fidPuntos')) $('#fidPuntos').value = S.fidelidad.puntos_por_cada_1000 ?? 1;
+  if (document.activeElement !== $('#fidBono')) $('#fidBono').value = S.fidelidad.bono_bienvenida ?? 0;
+
+  const recs = Object.entries(S.recompensas).map(([id, r]) => ({ id, ...r })).sort((a, b) => (a.puntos || 0) - (b.puntos || 0));
+  $('#listaRecompensas').innerHTML = recs.length ? recs.map(r => `
+    <div class="plato ${r.activa === false ? 'apagado' : ''}">
+      <div class="t"><b>🎁 ${esc(r.nombre)}</b><small>${r.puntos} pts → descuento de ${pesos(r.descuento)}</small></div>
+      <label class="sw" title="Activa"><input type="checkbox" data-accion="toggle-recompensa" data-id="${esc(r.id)}" ${r.activa === false ? '' : 'checked'}><i></i></label>
+      <button class="ico-btn" data-accion="editar-recompensa" data-id="${esc(r.id)}">✏️</button>
+      <button class="ico-btn" data-accion="eliminar-recompensa" data-id="${esc(r.id)}">🗑️</button>
+    </div>`).join('') : `<div class="vacio" style="margin-top:8px">Aún no hay recompensas.</div>`;
+
+  const q = ($('#buscarCliente').value || '').trim().toLowerCase();
+  const clientes = Object.entries(S.clientes).map(([uid, c]) => ({ uid, ...c, pts: S.puntos[uid] || { saldo: 0, acumulado: 0 } }))
+    .filter(c => !q || (c.nombre || '').toLowerCase().includes(q) || ((c.email || '') + ' ' + (c.telefono || '')).toLowerCase().includes(q))
+    .sort((a, b) => (b.pts.acumulado || 0) - (a.pts.acumulado || 0));
+  $('#listaClientes').innerHTML = clientes.length ? clientes.slice(0, 100).map(c => {
+    const n = nivelDe(c.pts.acumulado);
+    return `<div class="plato"><div class="t"><b>${esc(c.nombre || 'Sin nombre')} <span style="font-weight:600;color:var(--muted);font-size:.8rem">${n.icono} ${n.nombre}</span></b>
+      <small>${[c.email, c.telefono].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div style="text-align:right;font-weight:800">${c.pts.saldo || 0}<br><small style="font-weight:600;color:var(--muted)">pts</small></div>
+      <button class="ico-btn" data-accion="ajustar" data-uid="${esc(c.uid)}" title="Ajustar puntos">±</button></div>`;
+  }).join('') : `<div class="vacio" style="margin-top:8px">Aún no hay clientes registrados.</div>`;
+}
+$('#buscarCliente').addEventListener('input', renderClub);
+
+function formRecompensa(id) {
+  const r = id ? S.recompensas[id] : { nombre: '', puntos: '', descuento: '', activa: true };
+  abrirModal(`<h2>${id ? 'Editar recompensa' : 'Nueva recompensa'}</h2>
+    <form id="formRec">
+      <label class="l" for="rNombre">Nombre visible</label><input class="campo" id="rNombre" required placeholder="Ej: $5.000 de descuento" value="${esc(r.nombre)}">
+      <div class="dos">
+        <div><label class="l" for="rPuntos">Puntos necesarios</label><input class="campo" id="rPuntos" type="number" min="1" required value="${esc(r.puntos)}"></div>
+        <div><label class="l" for="rDesc">Descuento (COP)</label><input class="campo" id="rDesc" type="number" min="0" step="500" required value="${esc(r.descuento)}"></div>
+      </div>
+      <div class="acciones"><button type="button" class="btn b-lin" id="rCancelar" style="flex:1">Cancelar</button><button class="btn b-pri" type="submit" style="flex:1">Guardar</button></div>
+    </form>`);
+  $('#rCancelar').onclick = cerrarModal;
+  $('#formRec').onsubmit = async e => {
+    e.preventDefault();
+    const datos = { nombre: $('#rNombre').value.trim(), puntos: parseInt($('#rPuntos').value, 10) || 0, descuento: parseInt($('#rDesc').value, 10) || 0, activa: r.activa !== false };
+    if (!datos.nombre || datos.puntos <= 0) { toast('Completa nombre y puntos.'); return; }
+    const clave = id || FB.push(FB.ref(FB.db, `${RAIZ}/recompensas`)).key;
+    try { await FB.set(FB.ref(FB.db, `${RAIZ}/recompensas/${clave}`), datos); cerrarModal(); toast('Recompensa guardada ✅'); }
+    catch (err) { toast('❌ ' + (err.code || err.message)); }
+  };
+}
+
+function formAjuste(uid) {
+  const c = S.clientes[uid] || {}, pts = S.puntos[uid] || { saldo: 0, acumulado: 0 };
+  abrirModal(`<h2>Ajustar puntos</h2>
+    <p style="color:var(--muted)">${esc(c.nombre)} · saldo actual <b style="color:var(--texto)">${pts.saldo || 0} pts</b></p>
+    <form id="formAjuste">
+      <label class="l" for="aCant">Puntos (usa negativo para restar)</label><input class="campo" id="aCant" type="number" required placeholder="Ej: 20 o -10">
+      <label class="l" for="aMotivo">Motivo</label><input class="campo" id="aMotivo" required placeholder="Ej: Pedido por teléfono, cortesía, corrección">
+      <div class="acciones"><button type="button" class="btn b-lin" id="aCancelar" style="flex:1">Cancelar</button><button class="btn b-pri" type="submit" style="flex:1">Aplicar</button></div>
+    </form>`);
+  $('#aCancelar').onclick = cerrarModal;
+  $('#formAjuste').onsubmit = async e => {
+    e.preventDefault();
+    const cant = parseInt($('#aCant').value, 10) || 0, motivo = $('#aMotivo').value.trim();
+    if (!cant || !motivo) { toast('Escribe la cantidad y el motivo.'); return; }
+    try {
+      let aplicado = 0;
+      await FB.runTransaction(FB.ref(FB.db, `${RAIZ}/puntos/${uid}`), actual => {
+        const cur = actual || { saldo: 0, acumulado: 0 };
+        const nuevo = Math.max(0, (cur.saldo || 0) + cant);
+        aplicado = nuevo - (cur.saldo || 0);
+        return { saldo: nuevo, acumulado: (cur.acumulado || 0) + Math.max(0, aplicado) };
+      });
+      const hist = `${RAIZ}/historial/${uid}`;
+      await FB.set(FB.ref(FB.db, `${hist}/${FB.push(FB.ref(FB.db, hist)).key}`), { tipo: 'ajuste', puntos: aplicado, detalle: `✍️ ${motivo}`, fecha: FB.serverTimestamp() });
+      cerrarModal(); toast(`Puntos ajustados (${aplicado >= 0 ? '+' : ''}${aplicado})`);
+    } catch (err) { toast('❌ ' + (err.code || err.message)); }
+  };
+}
+
+/* ---------- Acciones (delegación) ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-accion]'); if (!el || !FB) return;
+  const id = el.dataset.id;
+  switch (el.dataset.accion) {
+    case 'nuevo-plato': formPlato(null); break;
+    case 'editar': formPlato(id); break;
+    case 'eliminar':
+      if (await confirmar('¿Eliminar plato?', `Se borrará <b>${esc(S.menu[id]?.nombre)}</b> del menú para siempre. Si solo no lo tienes hoy, mejor apaga “Disponible”.`, 'Eliminar')) {
+        try { await FB.remove(FB.ref(FB.db, `${RAIZ}/menu/${id}`)); toast('Plato eliminado'); } catch (err) { toast('❌ ' + (err.code || err.message)); }
+      }
+      break;
+    case 'todos-disp': {
+      const v = el.dataset.valor === '1';
+      if (!(await confirmar(v ? '¿Marcar todo disponible?' : '¿Marcar todo como no disponible?', v ? 'Todos los platos aparecerán en el menú.' : 'Ningún plato se podrá pedir hasta que actives los que tengas hoy.', 'Sí, aplicar', 'b-osc'))) break;
+      const cambios = {}; Object.keys(S.menu).forEach(k => { cambios[`${RAIZ}/menu/${k}/disponible`] = v; });
+      try { await FB.update(FB.ref(FB.db), cambios); toast('Listo ✅'); } catch (err) { toast('❌ ' + (err.code || err.message)); }
+      break;
+    }
+    case 'guardar-config': {
+      const wa = $('#cfgWhatsapp').value.replace(/\D/g, '');
+      if (wa.length < 10) { toast('Revisa el número de WhatsApp (ej. 573176922034).'); break; }
+      try { await FB.update(FB.ref(FB.db, `${RAIZ}/config`), { horario: $('#cfgHorario').value.trim(), whatsapp: wa }); toast('Horario y WhatsApp guardados ✅'); }
+      catch (err) { toast('❌ ' + (err.code || err.message)); }
+      break;
+    }
+    case 'entregar': entregarPedido(id, el); break;
+    case 'cancelar':
+      if (await confirmar('¿Cancelar pedido?', `El pedido #${esc(S.pedidos[id]?.codigo)} quedará cancelado y no sumará puntos.`, 'Cancelar pedido')) {
+        try { await FB.update(FB.ref(FB.db, `${RAIZ}/pedidos/${id}`), { estado: 'cancelado', confirmado: FB.serverTimestamp() }); toast('Pedido cancelado'); } catch (err) { toast('❌ ' + (err.code || err.message)); }
+      }
+      break;
+    case 'guardar-fidelidad':
+      try { await FB.update(FB.ref(FB.db, `${RAIZ}/fidelidad`), { puntos_por_cada_1000: Math.max(0, Number($('#fidPuntos').value) || 0), bono_bienvenida: Math.max(0, parseInt($('#fidBono').value, 10) || 0) }); toast('Reglas guardadas ✅'); }
+      catch (err) { toast('❌ ' + (err.code || err.message)); }
+      break;
+    case 'nueva-recompensa': formRecompensa(null); break;
+    case 'editar-recompensa': formRecompensa(id); break;
+    case 'eliminar-recompensa':
+      if (await confirmar('¿Eliminar recompensa?', `Se borrará <b>${esc(S.recompensas[id]?.nombre)}</b>.`, 'Eliminar')) {
+        try { await FB.remove(FB.ref(FB.db, `${RAIZ}/recompensas/${id}`)); toast('Recompensa eliminada'); } catch (err) { toast('❌ ' + (err.code || err.message)); }
+      }
+      break;
+    case 'ajustar': formAjuste(el.dataset.uid); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset?.accion === 'toggle') guardar(`menu/${el.dataset.id}/disponible`, el.checked, `${S.menu[el.dataset.id]?.nombre}: ${el.checked ? 'disponible ✅' : 'no disponible ⛔'}`);
+  if (el.dataset?.accion === 'toggle-recompensa') guardar(`recompensas/${el.dataset.id}/activa`, el.checked, el.checked ? 'Recompensa activada' : 'Recompensa pausada');
+});
+
+/* ---------- Arranque ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+siguientePaso();
+</script>
+</body>
+</html>

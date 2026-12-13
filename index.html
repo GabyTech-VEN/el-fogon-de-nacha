@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Fogón de Nacha · Comida casera colombo-venezolana</title>
+<meta name="description" content="El Fogón de Nacha: comida casera colombo-venezolana de día y de noche. Arepas, hallacas, pabellón, carnes y sopas. Pide por WhatsApp y gana puntos.">
+
+<!-- ===== PWA: líneas para el <head> ===== -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1512">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fogón de Nacha">
+<!-- ===== fin PWA ===== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --carbon:#1c1512; --carbon-2:#2a201b; --carbon-3:#3b2d26;
+  --terracota:#c4552d; --terracota-2:#e06a3b; --brasa:#ff8a3d;
+  --crema:#f7ecd9; --crema-2:#efe0c6; --papel:#fffaf1;
+  --dorado:#e2a93b; --dorado-2:#f4c868;
+  --texto:#2b1d16; --muted:#7d6858; --linea:#e6d5ba;
+  --ok:#3f8f4f; --err:#b3392b;
+  --radio:18px; --sombra:0 6px 24px rgba(28,21,18,.12);
+  --titulo:'Fraunces', Georgia, 'Times New Roman', serif;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--crema);color:var(--texto);line-height:1.45;min-height:100vh;padding-bottom:calc(96px + var(--safe-b))}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.oculto{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(28,21,18,.96);backdrop-filter:blur(8px);color:var(--crema);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(226,169,59,.18)}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.marca img{width:38px;height:38px;border-radius:11px}
+.marca b{font-family:var(--titulo);font-size:1.12rem;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .spacer{flex:1}
+.btn-cuenta{display:flex;align-items:center;gap:8px;background:var(--carbon-3);border:1px solid rgba(226,169,59,.35);padding:7px 12px 7px 7px;border-radius:999px;font-weight:600;font-size:.9rem;white-space:nowrap}
+.btn-cuenta .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--dorado),var(--terracota));display:grid;place-items:center;font-size:.8rem;color:var(--carbon);font-weight:800}
+.btn-cuenta .pts{color:var(--dorado-2)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 120%,#7a2e14 0%,#3b1d12 38%,var(--carbon) 75%);color:var(--crema);padding:34px 20px 30px}
+.hero::after{content:"";position:absolute;inset:auto -20% -40px -20%;height:120px;background:radial-gradient(50% 60% at 50% 100%,rgba(255,138,61,.45),transparent 70%);filter:blur(10px);pointer-events:none}
+.hero-in{position:relative;z-index:1;max-width:1080px;margin:0 auto}
+.estado{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px}
+.estado i{width:9px;height:9px;border-radius:50%;background:#6fcf7f;box-shadow:0 0 0 4px rgba(111,207,127,.18)}
+.estado.cerrado i{background:#e86a5a;box-shadow:0 0 0 4px rgba(232,106,90,.2)}
+.hero h1{font-family:var(--titulo);font-weight:800;font-size:clamp(2rem,7vw,3.3rem);line-height:1.05;margin:16px 0 10px;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--dorado-2)}
+.hero p.lead{color:#e9d9c0;max-width:520px;font-size:1.02rem}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:14px;font-weight:700;font-size:.98rem;transition:transform .12s ease,filter .15s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-primario{background:linear-gradient(180deg,var(--terracota-2),var(--terracota));color:#fff;box-shadow:0 6px 18px rgba(196,85,45,.35)}
+.btn-dorado{background:linear-gradient(180deg,var(--dorado-2),var(--dorado));color:var(--carbon)}
+.btn-fantasma{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--crema)}
+.btn-linea{border:1.5px solid var(--linea);background:var(--papel);color:var(--texto)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-bloque{width:100%}
+
+/* ---------- Aviso cerrado ---------- */
+.aviso{max-width:1080px;margin:14px auto 0;padding:0 16px}
+.aviso div{background:#fbe3dc;border:1px solid #f0bfb1;color:#7a2a1c;border-radius:14px;padding:12px 14px;font-size:.92rem;display:flex;gap:10px;align-items:flex-start}
+
+/* ---------- Club teaser ---------- */
+.contenedor{max-width:1080px;margin:0 auto;padding:0 16px}
+.club{margin-top:22px;background:linear-gradient(135deg,#2c1f19 0%,#3a2318 55%,#5b2a17 100%);color:var(--crema);border-radius:22px;padding:20px;position:relative;overflow:hidden;box-shadow:var(--sombra)}
+.club::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(244,200,104,.35),transparent 65%)}
+.club h2{font-family:var(--titulo);font-size:1.45rem;line-height:1.15;position:relative}
+.club h2 small{display:block;font-family:system-ui,sans-serif;font-size:.75rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--dorado-2);margin-bottom:6px;font-weight:700}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;position:relative}
+.paso{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 10px;text-align:center;font-size:.8rem;color:#e9d9c0}
+.paso b{display:block;font-size:1.35rem;margin-bottom:4px}
+.paso strong{display:block;color:var(--crema);font-size:.88rem;margin-bottom:2px}
+.saldo-grande{display:flex;align-items:flex-end;gap:10px;margin:12px 0 4px;position:relative}
+.saldo-grande .n{font-family:var(--titulo);font-size:3rem;font-weight:800;line-height:1;color:var(--dorado-2)}
+.saldo-grande .u{padding-bottom:6px;color:#e9d9c0;font-weight:600}
+.nivel{display:inline-flex;align-items:center;gap:6px;background:rgba(244,200,104,.14);border:1px solid rgba(244,200,104,.4);color:var(--dorado-2);padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.barra{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 6px}
+.barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--terracota-2),var(--dorado-2));transition:width .6s ease}
+.club .nota{font-size:.85rem;color:#e9d9c0;position:relative}
+.niveles{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative}
+.niveles span{font-size:.76rem;background:rgba(255,255,255,.07);padding:5px 9px;border-radius:9px;color:#e9d9c0}
+.club .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;position:relative}
+
+/* ---------- Categorías ---------- */
+.chips-wrap{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:30;background:linear-gradient(var(--crema) 80%,rgba(247,236,217,0));padding:14px 0 10px;margin-top:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none;max-width:1080px;margin:0 auto}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 15px;border-radius:999px;background:var(--papel);border:1.5px solid var(--linea);font-weight:600;font-size:.88rem;white-space:nowrap}
+.chip.activo{background:var(--carbon);color:var(--crema);border-color:var(--carbon)}
+
+/* ---------- Menú ---------- */
+.seccion{margin-top:18px;scroll-margin-top:130px}
+.seccion h2{font-family:var(--titulo);font-size:1.45rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.seccion h2::after{content:"";flex:1;height:1px;background:var(--linea)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.plato{display:flex;gap:12px;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:10px;box-shadow:0 2px 0 rgba(28,21,18,.03);transition:transform .15s}
+.plato-img{flex:none;width:104px;height:104px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(135deg,#f3d9b3,#e7b98a)}
+.plato-img img{width:100%;height:100%;object-fit:cover}
+.ph{width:100%;height:100%;display:grid;place-items:center;font-size:2.6rem;background:radial-gradient(circle at 50% 60%,#f8e1bd 0%,#e9b783 70%,#d99a63 100%)}
+.plato-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.plato h3{font-size:1rem;font-weight:700;line-height:1.25}
+.plato p{font-size:.85rem;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.plato-pie{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.precio{font-weight:800;font-size:1.05rem}
+.gana{font-size:.72rem;font-weight:700;color:#8a5a00;background:#fbecc6;padding:3px 7px;border-radius:7px}
+.plato-pie .acc{margin-left:auto}
+.btn-add{background:var(--carbon);color:var(--crema);padding:9px 14px;border-radius:12px;font-weight:700;font-size:.88rem}
+.btn-add:active{transform:scale(.95)}
+.cant{display:flex;align-items:center;gap:2px;background:var(--carbon);color:var(--crema);border-radius:12px;padding:3px}
+.cant button{width:32px;height:32px;border-radius:9px;font-size:1.1rem;font-weight:800}
+.cant button:active{background:var(--carbon-3)}
+.cant span{min-width:22px;text-align:center;font-weight:800}
+.plato.no-disp{opacity:.62;filter:grayscale(.5)}
+.etq-nd{font-size:.74rem;font-weight:700;color:var(--err);background:#f9dfd9;padding:4px 9px;border-radius:8px}
+.vacio{background:var(--papel);border:1px dashed var(--linea);border-radius:var(--radio);padding:28px;text-align:center;color:var(--muted)}
+
+/* ---------- Footer ---------- */
+footer{margin-top:40px;background:var(--carbon);color:#d9c7ad;padding:28px 16px calc(28px + 80px)}
+footer .contenedor{display:grid;gap:14px}
+footer h3{font-family:var(--titulo);color:var(--crema);font-size:1.25rem}
+footer a.wa{display:inline-flex;align-items:center;gap:8px;color:var(--dorado-2);font-weight:700;text-decoration:none}
+footer small{opacity:.7}
+
+/* ---------- Barra carrito ---------- */
+.barra-carrito{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:50;max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--terracota-2),var(--terracota));color:#fff;padding:12px 14px 12px 12px;border-radius:18px;box-shadow:0 12px 30px rgba(122,42,20,.45);transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.barra-carrito.visible{transform:none}
+.barra-carrito .cnt{background:rgba(0,0,0,.22);min-width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800}
+.barra-carrito .txt{flex:1;line-height:1.15;text-align:left}
+.barra-carrito .txt small{display:block;opacity:.9;font-size:.76rem}
+.barra-carrito b{font-size:1.05rem}
+.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.06)}}
+
+/* ---------- Hojas (modales) ---------- */
+.capa{position:fixed;inset:0;z-index:80;background:rgba(20,14,11,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.capa.abierta{opacity:1;pointer-events:auto}
+.hoja{position:fixed;z-index:90;left:0;right:0;bottom:0;max-height:92vh;background:var(--crema);border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.hoja.abierta{transform:none}
+.hoja-cab{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+.hoja-cab h2{font-family:var(--titulo);font-size:1.35rem;flex:1}
+.cerrar{width:38px;height:38px;border-radius:12px;background:var(--crema-2);font-size:1.3rem;line-height:1}
+.hoja-cuerpo{overflow-y:auto;padding:0 18px 18px;-webkit-overflow-scrolling:touch}
+.hoja-pie{padding:12px 18px calc(14px + var(--safe-b));border-top:1px solid var(--linea);background:var(--papel)}
+.hoja::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#d8c6aa;margin:9px auto 0}
+
+/* ---------- Carrito ---------- */
+.linea-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--linea)}
+.linea-item .n{flex:1;min-width:0}
+.linea-item .n b{display:block;font-size:.95rem}
+.linea-item .n small{color:var(--muted)}
+.linea-item .cant{background:var(--carbon-2)}
+.grupo{margin-top:16px}
+.grupo>label,.grupo>.lbl{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--crema-2);padding:4px;border-radius:14px}
+.seg button{padding:10px 6px;border-radius:11px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.seg button.activo{background:var(--papel);color:var(--texto);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.campo{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--linea);background:var(--papel);outline:none;transition:border-color .15s}
+.campo:focus{border-color:var(--terracota)}
+textarea.campo{min-height:72px;resize:vertical}
+.resumen{margin-top:16px;background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;font-size:.92rem}
+.resumen div{display:flex;justify-content:space-between;padding:3px 0}
+.resumen .tot{font-weight:800;font-size:1.1rem;border-top:1px solid var(--linea);margin-top:6px;padding-top:8px}
+.resumen .desc{color:var(--ok);font-weight:700}
+.resumen .gan{color:#8a5a00;font-weight:700}
+.empuje{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fbecc6;border:1px solid #f0d58f;border-radius:14px;padding:12px;font-size:.88rem}
+.empuje b{color:#6b4500}
+.empuje button{margin-left:auto;flex:none;background:var(--carbon);color:var(--crema);padding:8px 12px;border-radius:10px;font-weight:700;font-size:.82rem}
+.recompensas{display:grid;gap:8px}
+.recomp{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--linea);background:var(--papel);text-align:left;width:100%}
+.recomp .ico{width:38px;height:38px;border-radius:11px;background:#fbecc6;display:grid;place-items:center;font-size:1.2rem;flex:none}
+.recomp .t{flex:1;min-width:0}
+.recomp .t b{display:block;font-size:.92rem}
+.recomp .t small{color:var(--muted)}
+.recomp .p{font-weight:800;color:#8a5a00;font-size:.85rem;white-space:nowrap}
+.recomp.sel{border-color:var(--dorado);background:#fff6df;box-shadow:0 0 0 3px rgba(226,169,59,.25)}
+.recomp.bloq{opacity:.55}
+.aviso-mini{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* ---------- Cuenta ---------- */
+.tarjeta-club{background:linear-gradient(135deg,#2c1f19,#5b2a17);color:var(--crema);border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.tarjeta-club .fila{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.tarjeta-club .nom{font-weight:700}
+.tarjeta-club .mail{font-size:.8rem;opacity:.75}
+.tabs{display:flex;gap:6px;margin:16px 0 10px;background:var(--crema-2);padding:4px;border-radius:14px}
+.tabs button{flex:1;padding:9px;border-radius:11px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.tabs button.activo{background:var(--papel);color:var(--texto)}
+.lista-mini{display:grid;gap:8px}
+.mini{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:11px 12px;display:flex;gap:10px;align-items:center;font-size:.88rem}
+.mini .t{flex:1;min-width:0}
+.mini .t b{display:block}
+.mini .t small{color:var(--muted)}
+.mas{color:var(--ok);font-weight:800}
+.menos{color:var(--err);font-weight:800}
+.est{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:7px;text-transform:uppercase;letter-spacing:.4px}
+.est.pendiente{background:#fbecc6;color:#7a5200}
+.est.entregado{background:#dcefdc;color:#235c2f}
+.est.cancelado{background:#f4dcd7;color:#8b2a1c}
+
+/* ---------- Auth ---------- */
+.btn-ingreso{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px;border-radius:14px;font-weight:800;font-size:1rem;margin-bottom:10px;border:1.5px solid var(--linea);background:#fff;color:var(--texto)}
+.btn-ingreso.tel{background:var(--carbon);color:var(--crema);border-color:var(--carbon)}
+.btn-ingreso svg{flex:none}
+.prefijo{display:flex;gap:8px}.prefijo span{display:grid;place-items:center;padding:0 12px;border-radius:12px;background:var(--crema-2);font-weight:800}
+.codigo{letter-spacing:10px;text-align:center;font-size:1.4rem;font-weight:800}
+.mas-opciones{display:block;margin:14px auto 0;color:var(--muted);font-weight:700;text-decoration:underline;font-size:.88rem}
+.creditos{font-size:.75rem;opacity:.8}.creditos summary{cursor:pointer}.creditos ul{margin:8px 0 0 16px;display:grid;gap:3px}.creditos a{color:var(--dorado-2)}
+.google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--linea);background:#fff;font-weight:700}
+.sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:16px 0}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--linea)}
+.error{color:var(--err);font-size:.85rem;margin-top:10px;min-height:1em}
+.link{color:var(--terracota);font-weight:700;text-decoration:underline;font-size:.88rem}
+.bono{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#2c1f19,#5b2a17);color:var(--crema);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.9rem}
+.bono b{color:var(--dorado-2)}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translate(-50%,20px);z-index:120;background:var(--carbon);color:var(--crema);padding:11px 16px;border-radius:12px;font-weight:600;font-size:.9rem;box-shadow:var(--sombra);opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 32px);text-align:center}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- VIDA: banderas, momentos del día, chispas ---------- */
+:root{--amarillo:#f6c42f;--azul:#2453a8;--rojo:#d8352a}
+.bandera{display:inline-block;width:18px;height:12px;border-radius:2.5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.bandera.co{background:linear-gradient(var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75%)}
+.bandera.ve{background:linear-gradient(var(--amarillo) 0 33.3%,var(--azul) 33.3% 66.6%,var(--rojo) 66.6%);position:relative}
+.bandera.ve::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:3px;transform:translate(-50%,-50%);border-top:1.5px dotted #fff;border-radius:50% 50% 0 0}
+.tricolor{height:5px;background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75%)}
+.tricolor.ve{background:linear-gradient(90deg,var(--amarillo) 0 33.3%,var(--azul) 33.3% 66.6%,var(--rojo) 66.6%)}
+.hero{transition:background .6s}
+body.m-manana .hero{background:radial-gradient(90% 70% at 85% 10%,rgba(255,196,110,.55),transparent 60%),radial-gradient(120% 90% at 50% 120%,#a2441d 0%,#5a2715 40%,#2a1813 80%)}
+body.m-dia .hero{background:radial-gradient(80% 70% at 85% 0%,rgba(255,214,120,.6),transparent 60%),radial-gradient(120% 90% at 50% 120%,#b8521f 0%,#6a2d16 40%,#2c1a13 80%)}
+body.m-tarde .hero{background:radial-gradient(100% 70% at 80% 30%,rgba(255,120,80,.5),transparent 60%),linear-gradient(180deg,#3b1a2a 0%,#6b2a1e 55%,#2a1612 100%)}
+body.m-noche .hero,body.m-madrugada .hero{background:radial-gradient(70% 60% at 82% 18%,rgba(120,140,220,.25),transparent 60%),radial-gradient(120% 80% at 50% 125%,#7a2e14 0%,#2b1712 40%,#100c14 80%)}
+.estrellas{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 28% 8%,#fff9,transparent),radial-gradient(1.5px 1.5px at 44% 30%,#fff6,transparent),radial-gradient(1px 1px at 62% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 74% 40%,#fff5,transparent),radial-gradient(1px 1px at 90% 26%,#fff9,transparent),radial-gradient(1px 1px at 8% 46%,#fff6,transparent),radial-gradient(1.5px 1.5px at 54% 6%,#fff8,transparent);animation:titilar 4s ease-in-out infinite alternate}
+body.m-noche .estrellas,body.m-madrugada .estrellas{opacity:1}
+@keyframes titilar{to{filter:brightness(.6)}}
+.astro{position:absolute;right:7%;top:70px;width:74px;height:74px;border-radius:50%;pointer-events:none;transition:all .6s;animation:flotar 6s ease-in-out infinite}
+body.m-manana .astro,body.m-dia .astro{background:radial-gradient(circle,#fff3c4 0%,#ffd35c 45%,#ffad33 70%);box-shadow:0 0 60px 20px rgba(255,190,80,.45)}
+body.m-tarde .astro{background:radial-gradient(circle,#ffd9a8 0%,#ff9a4d 55%,#e8582f 80%);box-shadow:0 0 70px 24px rgba(255,110,60,.4);top:110px}
+body.m-noche .astro,body.m-madrugada .astro{background:radial-gradient(circle at 35% 35%,#fffbe9 0%,#f1e6c6 55%,#d8caa4 100%);box-shadow:0 0 40px 10px rgba(240,230,200,.25),inset -10px -6px 0 rgba(0,0,0,.08);width:58px;height:58px}
+@keyframes flotar{50%{transform:translateY(-8px)}}
+.chispas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.chispas i{position:absolute;bottom:-12px;left:var(--x);width:var(--t);height:var(--t);border-radius:50%;background:#ffb347;box-shadow:0 0 10px 3px rgba(255,138,61,.7);opacity:0;animation:subir var(--d) linear var(--r) infinite}
+@keyframes subir{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-420px) scale(.2);opacity:0}}
+.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hermanos{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:#f3dfc0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 11px;border-radius:999px}
+.saludo{margin-top:18px;font-weight:800;color:var(--dorado-2);font-size:1rem;letter-spacing:.3px;animation:entrar .6s ease both}
+.hero h1{animation:entrar .7s .05s ease both}
+.hero p.lead{animation:entrar .7s .12s ease both}
+@keyframes entrar{from{opacity:0;transform:translateY(14px)}}
+.hero-datos{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.hero-datos span{font-size:.8rem;font-weight:600;color:#f3dfc0;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:10px}
+.cinta{background:var(--carbon);color:var(--crema);overflow:hidden;white-space:nowrap;border-bottom:1px solid rgba(226,169,59,.2)}
+.cinta-in{display:inline-flex;gap:28px;padding:11px 0;animation:cinta 38s linear infinite;font-weight:600;font-size:.88rem}
+.cinta-in span{display:inline-flex;align-items:center;gap:8px}
+.cinta-in span::after{content:"✦";color:var(--dorado);margin-left:20px}
+@keyframes cinta{to{transform:translateX(-50%)}}
+.ahora{margin-top:26px}
+.ahora-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ahora-cab h2{font-family:var(--titulo);font-size:1.45rem;line-height:1.1}
+.ahora-cab h2 small{display:block;font-family:system-ui,sans-serif;font-size:.74rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--terracota);font-weight:800;margin-bottom:4px}
+.carrusel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 14px;margin:0 -16px;scrollbar-width:none}
+.carrusel::-webkit-scrollbar{display:none}
+.destacado{flex:none;width:210px;scroll-snap-align:start;background:var(--papel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:var(--sombra);display:flex;flex-direction:column;transition:transform .2s}
+.destacado:hover{transform:translateY(-3px)}
+.destacado .plato-img{width:100%;height:130px;border-radius:0}
+.destacado .ph{font-size:3.4rem}
+.destacado .cuerpo{padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.destacado b{font-size:.95rem;line-height:1.2}
+.destacado .fila{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px}
+.origen{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,250,241,.93);padding:3px 7px 3px 5px;border-radius:8px;font-size:.66rem;font-weight:800;color:var(--texto);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ph{background:var(--ph,radial-gradient(circle at 50% 60%,#f8e1bd 0%,#e9b783 70%,#d99a63 100%))}
+.ph span{display:inline-block;animation:respirar 3.5s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(90,40,10,.25))}
+@keyframes respirar{50%{transform:scale(1.08) rotate(-4deg)}}
+.animar .plato,.animar .destacado{animation:aparecer .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes aparecer{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.plato:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(28,21,18,.1)}
+.btn-add{position:relative;overflow:hidden}
+.burbuja{position:fixed;z-index:130;pointer-events:none;font-weight:800;font-size:.9rem;color:#7a4b00;background:linear-gradient(180deg,#fff3c9,#f8d77a);padding:4px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.18);animation:burbuja 1s ease-out forwards}
+@keyframes burbuja{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.1);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.chispa-click{position:fixed;z-index:129;width:7px;height:7px;border-radius:50%;pointer-events:none;animation:estallar .6s ease-out forwards}
+@keyframes estallar{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.club::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75%)}
+.seccion h2 .ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--papel);border:1px solid var(--linea);font-size:1.3rem}
+
+.plato .origen .otxt{display:none}
+.plato .origen{padding:4px 5px}
+@media (min-width:1024px){.plato .origen .otxt{display:inline}.plato .origen{padding:3px 7px 3px 5px}}
+/* ---------- Escritorio ---------- */
+@media (min-width:720px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:56px 24px 48px}
+  .club{padding:26px 28px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+  .club .pasos{margin:0}
+  .hoja{left:auto;top:0;bottom:0;width:440px;max-height:none;border-radius:24px 0 0 24px;transform:translateX(105%)}
+  .hoja::before{display:none}
+}
+@media (min-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} .plato{flex-direction:column} .plato-img{width:100%;height:170px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="marca" href="#inicio">
+    <img src="icons/icon-192.png" alt="">
+    <b>El Fogón de Nacha</b>
+  </a>
+  <span class="spacer"></span>
+  <button class="btn-cuenta" id="btnCuenta" data-accion="abrir-cuenta">
+    <span class="av">👤</span><span id="btnCuentaTxt">Ingresar</span>
+  </button>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="estrellas" aria-hidden="true"></div>
+  <div class="astro" aria-hidden="true"></div>
+  <div class="chispas" id="chispas" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="hero-top">
+      <span class="estado" id="estado"><i></i><span id="estadoTxt">Cargando…</span></span>
+      <span class="hermanos"><i class="bandera co"></i> Colombia <span style="opacity:.6">+</span> Venezuela <i class="bandera ve"></i></span>
+    </div>
+    <p class="saludo" id="saludo">¡Bienvenid@!</p>
+    <h1 id="heroTitulo">Sabor colombo‑venezolano,<br><em>hecho al fogón.</em></h1>
+    <p class="lead">Cocina casera de dos tierras hermanas: arepas, hallacas, pabellón, carnes al carbón y sopas como las de la abuela. De día y de noche, pide en dos toques por WhatsApp y gana puntos.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primario" href="#menu" id="ctaMenu">Ver el menú</a>
+      <button class="btn btn-fantasma" data-accion="abrir-cuenta" id="ctaClub">⭐ Únete al Club</button>
+    </div>
+    <div class="hero-datos"><span>🔥 Hecho al fogón</span><span>🌙 Día y noche</span><span>🛵 Domicilios</span><span>⭐ Gana puntos</span></div>
+  </div>
+</section>
+<div class="tricolor"></div>
+<div class="cinta" aria-hidden="true"><div class="cinta-in" id="cinta"></div></div>
+
+<div class="aviso oculto" id="avisoCerrado"><div><span>🔒</span><span id="avisoCerradoTxt">En este momento estamos cerrados. Puedes ver el menú y hacer tu pedido cuando volvamos a abrir.</span></div></div>
+<div class="aviso oculto" id="avisoDemo"><div style="background:#fff4d6;border-color:#f0d58f;color:#6b4500"><span>🧪</span><span><b>Modo demostración.</b> Pega tus credenciales en <code>firebaseConfig</code> para conectar el menú en vivo, el inicio de sesión y los puntos.</span></div></div>
+
+<div class="contenedor">
+  <section class="ahora oculto" id="ahora"></section>
+  <section class="club" id="club"></section>
+</div>
+
+<nav class="chips-wrap" id="menu" aria-label="Categorías">
+  <div class="chips" id="chips"></div>
+</nav>
+
+<main class="contenedor" id="contenidoMenu">
+  <div class="vacio">Cargando el menú de hoy… 🔥</div>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <h3>El Fogón de Nacha</h3>
+    <div>🕒 Horario: <b id="pieHorario">—</b></div>
+    <a class="wa" id="pieWa" href="#" target="_blank" rel="noopener">💬 Escríbenos por WhatsApp</a>
+    <div><button class="btn btn-fantasma oculto" id="btnInstalar">📲 Instalar la app</button></div>
+    <small id="pieIos" class="oculto">En iPhone: toca Compartir y luego “Agregar a inicio” para instalar la app.</small>
+    <details class="creditos" id="creditos"><summary>Créditos de las fotos de referencia</summary><ul id="listaCreditos"></ul></details>
+    <small>© <span id="anio"></span> El Fogón de Nacha · Comida casera con amor.</small>
+  </div>
+</footer>
+
+<!-- Barra flotante del carrito -->
+<button class="barra-carrito" id="barraCarrito" data-accion="abrir-carrito" aria-label="Ver pedido">
+  <span class="cnt" id="barraCnt">0</span>
+  <span class="txt"><b>Ver mi pedido</b><small id="barraPts"></small></span>
+  <b id="barraTotal">$0</b>
+</button>
+
+<div class="capa" id="capa" data-accion="cerrar-hojas"></div>
+
+<!-- Hoja: Carrito -->
+<aside class="hoja" id="hojaCarrito" aria-label="Tu pedido">
+  <div class="hoja-cab"><h2>Tu pedido</h2><button class="cerrar" data-accion="cerrar-hojas" aria-label="Cerrar">×</button></div>
+  <div class="hoja-cuerpo" id="carritoCuerpo"></div>
+  <div class="hoja-pie">
+    <button class="btn btn-primario btn-bloque" id="btnEnviar" data-accion="enviar-pedido">Enviar pedido por WhatsApp</button>
+  </div>
+</aside>
+
+<!-- Hoja: Cuenta / Club -->
+<aside class="hoja" id="hojaCuenta" aria-label="Mi cuenta">
+  <div class="hoja-cab"><h2 id="cuentaTitulo">Club Fogón</h2><button class="cerrar" data-accion="cerrar-hojas" aria-label="Cerrar">×</button></div>
+  <div class="hoja-cuerpo" id="cuentaCuerpo"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* =====================================================================
+   1) PEGA AQUÍ TUS CREDENCIALES DE FIREBASE
+   Consola de Firebase → Configuración del proyecto → Tus apps → Web
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBMWSkrXK_ARVGEwEdINnb7Rdo9qIyl2KE",
+  authDomain: "el-fogon-de-nacha.firebaseapp.com",
+  databaseURL: "https://el-fogon-de-nacha-default-rtdb.firebaseio.com",
+  projectId: "el-fogon-de-nacha",
+  storageBucket: "el-fogon-de-nacha.firebasestorage.app",
+  messagingSenderId: "36939928383",
+  appId: "1:36939928383:web:88a8105c22dfc56332f98a"
+};
+/* ===================================================================== */
+
+const RAIZ = 'fogon_nacha';
+const FIREBASE_VERSION = '10.12.2';
+const CONFIGURADO = !String(firebaseConfig.apiKey).startsWith('PEGA_AQUI');
+
+/* Niveles del club (según puntos acumulados históricos). Deben coincidir con admin.html */
+const NIVELES = [
+  { id: 'chispa', nombre: 'Chispa',      min: 0,   mult: 1,    icono: '✨' },
+  { id: 'brasa',  nombre: 'Brasa',       min: 300, mult: 1.25, icono: '🔥' },
+  { id: 'mayor',  nombre: 'Fogón Mayor', min: 800, mult: 1.5,  icono: '👑' }
+];
+const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Especiales de Temporada'];
+const ICONOS_CATEGORIA = {
+  'Desayunos': '🍳', 'Almuerzos y Carnes': '🥩', 'Sopas y Especiales': '🍲',
+  'Pastas y Pollos': '🍗', 'Especiales de Temporada': '🎄'
+};
+const METODOS_PAGO = ['Efectivo', 'Nequi', 'Daviplata'];
+const COLOR_CATEGORIA = {
+  'Desayunos': 'radial-gradient(circle at 50% 60%,#fff1c9 0%,#f6cf7a 60%,#e9a94a 100%)',
+  'Almuerzos y Carnes': 'radial-gradient(circle at 50% 60%,#ffd9c2 0%,#f0a074 60%,#cf6a3e 100%)',
+  'Sopas y Especiales': 'radial-gradient(circle at 50% 60%,#fde3b0 0%,#e9b46a 60%,#c98a3c 100%)',
+  'Pastas y Pollos': 'radial-gradient(circle at 50% 60%,#fff0cf 0%,#f3c88a 60%,#dc9a55 100%)',
+  'Especiales de Temporada': 'radial-gradient(circle at 50% 60%,#e3f2d6 0%,#a9d18e 60%,#5f9a52 100%)'
+};
+const ORIGEN = {
+  co: { txt: 'Colombiano', html: '<i class="bandera co"></i>' },
+  ve: { txt: 'Venezolano', html: '<i class="bandera ve"></i>' },
+  'co-ve': { txt: 'De las dos', html: '<i class="bandera co"></i><i class="bandera ve"></i>' }
+};
+/* Saludo y recomendaciones según la hora del día */
+const MOMENTOS = {
+  madrugada: { saludo: '¿Trasnochando? 🌙', titulo: 'El fogón sigue prendido,<br><em>pide sin salir de casa.</em>', cta: 'Ver qué hay ahora', cats: ['Pastas y Pollos', 'Almuerzos y Carnes', 'Desayunos'], rec: 'Para el antojo de madrugada' },
+  manana:    { saludo: 'Buenos días ☀️', titulo: '¿Ya desayunaste?<br><em>Arepa, caldo y chocolate.</em>', cta: 'Ver desayunos', cats: ['Desayunos'], rec: 'Desayunos recién hechos' },
+  dia:       { saludo: '¡Buen provecho! 🍛', titulo: 'Hora del almuerzo,<br><em>con sopa del día incluida.</em>', cta: 'Ver almuerzos', cats: ['Almuerzos y Carnes', 'Sopas y Especiales'], rec: 'Almuerzos de la casa' },
+  tarde:     { saludo: 'Buenas tardes 🌤️', titulo: 'Un antojo de la tarde,<br><em>calientico y casero.</em>', cta: 'Ver antojos', cats: ['Desayunos', 'Pastas y Pollos'], rec: 'Para el algo de la tarde' },
+  noche:     { saludo: 'Buenas noches 🌙', titulo: 'Cena casera,<br><em>directo a tu puerta.</em>', cta: 'Ver la cena', cats: ['Pastas y Pollos', 'Sopas y Especiales', 'Almuerzos y Carnes'], rec: 'Para cenar rico esta noche' }
+};
+function momentoActual() {
+  const h = new Date().getHours();
+  if (h < 5) return 'madrugada';
+  if (h < 11) return 'manana';
+  if (h < 15) return 'dia';
+  if (h < 18) return 'tarde';
+  return 'noche';
+}
+
+/* ---------- Estado de la app ---------- */
+const S = {
+  config: { whatsapp: '573176922034', horario: 'Todos los días · Día y noche', abierto: true, ocultar_no_disponibles: true },
+  menu: {},
+  menuCargado: false,
+  fidelidad: { puntos_por_cada_1000: 1, bono_bienvenida: 20 },
+  recompensas: {},
+  user: null, perfil: null, puntos: null, historial: [], pedidos: [],
+  carrito: leerLocal('fogon_carrito', {}),
+  entrega: leerLocal('fogon_entrega', 'Domicilio'),
+  pago: 'Efectivo',
+  recompensaSel: null,
+  form: leerLocal('fogon_form', { nombre: '', direccion: '', notas: '' }),
+  tabCuenta: 'recompensas',
+  modoAuth: 'registro',
+  verCorreo: false,
+  confirmacionSms: null,
+  datosSms: { nombre: '', numero: '' }
+};
+let FB = null;              // funciones de Firebase cargadas dinámicamente
+let desuscribirUsuario = []; // listeners del usuario activo
+let registrandoConCorreo = false; // evita crear el perfil dos veces durante el registro
+
+/* ---------- Utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const pesos = n => fmt.format(Math.round(Number(n) || 0)).replace(/\s/g, '');
+function esc(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function leerLocal(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
+function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } }
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('ver'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('ver'), ms); }
+function fecha(ts) { if (!ts) return ''; try { return new Date(ts).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } }
+function soloDigitos(t) { return String(t || '').replace(/\D/g, ''); }
+
+function nivelDe(acum) { let n = NIVELES[0]; for (const x of NIVELES) if ((acum || 0) >= x.min) n = x; return n; }
+function siguienteNivel(acum) { return NIVELES.find(x => x.min > (acum || 0)) || null; }
+function multActual() { return S.puntos ? nivelDe(S.puntos.acumulado).mult : 1; }
+function puntosPor(monto) {
+  const pc = Number(S.fidelidad.puntos_por_cada_1000) || 1;
+  return Math.floor(Math.floor((Number(monto) || 0) / 1000) * pc * multActual());
+}
+function listaRecompensas() {
+  return Object.entries(S.recompensas || {}).map(([id, r]) => ({ id, ...r }))
+    .filter(r => r.activa !== false).sort((a, b) => (a.puntos || 0) - (b.puntos || 0));
+}
+/* Puntos reservados en pedidos pendientes que usan recompensa */
+function puntosReservados() {
+  return S.pedidos.filter(p => p.estado === 'pendiente' && p.recompensa).reduce((s, p) => s + (Number(p.recompensa.puntos) || 0), 0);
+}
+function saldoDisponible() { return Math.max(0, (S.puntos?.saldo || 0) - puntosReservados()); }
+
+/* ---------- Carrito ---------- */
+function platosArray() { return Object.entries(S.menu || {}).map(([id, p]) => ({ id, ...p })); }
+function lineasCarrito() {
+  return Object.entries(S.carrito).map(([id, cant]) => {
+    const p = S.menu[id];
+    return p ? { id, cant, nombre: p.nombre, precio: Number(p.precio) || 0, disponible: !!p.disponible } : null;
+  }).filter(Boolean);
+}
+function limpiarCarrito() {
+  // Quita del carrito platos que ya no existen o dejaron de estar disponibles
+  if (!S.menuCargado) return;
+  let quitados = 0;
+  for (const id of Object.keys(S.carrito)) {
+    if (!S.menu[id] || !S.menu[id].disponible) { delete S.carrito[id]; quitados++; }
+  }
+  if (quitados) { guardarLocal('fogon_carrito', S.carrito); toast('Algunos platos de tu pedido ya no están disponibles hoy y se quitaron.'); }
+}
+function subtotal() { return lineasCarrito().reduce((s, l) => s + l.precio * l.cant, 0); }
+function cantidadTotal() { return lineasCarrito().reduce((s, l) => s + l.cant, 0); }
+function recompensaElegida() {
+  if (!S.recompensaSel || !S.user) return null;
+  const r = listaRecompensas().find(x => x.id === S.recompensaSel);
+  if (!r || (r.puntos || 0) > saldoDisponible()) return null;
+  return r;
+}
+function descuento() { const r = recompensaElegida(); return r ? Math.min(Number(r.descuento) || 0, subtotal()) : 0; }
+function totalFinal() { return Math.max(0, subtotal() - descuento()); }
+
+function cambiarCantidad(id, delta) {
+  if (!S.config.abierto) { toast('Estamos cerrados en este momento.'); return; }
+  const p = S.menu[id];
+  if (!p || !p.disponible) return;
+  const n = (S.carrito[id] || 0) + delta;
+  if (n <= 0) delete S.carrito[id]; else S.carrito[id] = Math.min(n, 30);
+  guardarLocal('fogon_carrito', S.carrito);
+  renderMenu(); renderBarra(true);
+  if ($('#hojaCarrito').classList.contains('abierta')) renderCarrito();
+}
+
+/* ---------- Render: estado ---------- */
+function renderEstado() {
+  const c = S.config;
+  const e = $('#estado');
+  e.classList.toggle('cerrado', !c.abierto);
+  $('#estadoTxt').textContent = (c.abierto ? 'Abierto ahora' : 'Cerrado') + ' · ' + (c.horario || '');
+  $('#avisoCerrado').classList.toggle('oculto', !!c.abierto);
+  $('#avisoCerradoTxt').textContent = `En este momento estamos cerrados. Nuestro horario es ${c.horario || ''}. Puedes ver el menú y pedir cuando volvamos a abrir.`;
+  $('#pieHorario').textContent = c.horario || '';
+  $('#pieWa').href = `https://wa.me/${soloDigitos(c.whatsapp)}`;
+}
+
+/* ---------- Render: menú ---------- */
+function imagenPlato(p) {
+  const ico = ICONOS_CATEGORIA[p.categoria] || '🔥';
+  const o = ORIGEN[p.origen];
+  const etiqueta = o ? `<span class="origen" title="${o.txt}">${o.html}<span class="otxt">${o.txt}</span></span>` : '';
+  if (p.imagen && String(p.imagen).trim()) {
+    return `<img class="plato-foto" src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" data-ico="${ico}">${etiqueta}`;
+  }
+  const color = COLOR_CATEGORIA[p.categoria];
+  return `<div class="ph" aria-hidden="true" ${color ? `style="--ph:${color}"` : ''}><span>${ico}</span></div>${etiqueta}`;
+}
+function tarjetaPlato(p, i = 0) {
+  const cant = S.carrito[p.id] || 0;
+  let acc;
+  if (!p.disponible) acc = `<span class="etq-nd">No disponible hoy</span>`;
+  else if (!S.config.abierto) acc = `<span class="etq-nd" style="color:var(--muted);background:var(--crema-2)">Cerrado</span>`;
+  else if (cant) acc = `<div class="cant"><button data-accion="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${cant}</span><button data-accion="mas" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`;
+  else acc = `<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">Agregar</button>`;
+  const pts = p.disponible ? puntosPor(p.precio) : 0;
+  return `<article class="plato ${p.disponible ? '' : 'no-disp'}" style="--i:${Math.min(i, 12)}">
+    <div class="plato-img">${imagenPlato(p)}</div>
+    <div class="plato-body">
+      <h3>${esc(p.nombre)}</h3>
+      <p>${esc(p.descripcion)}</p>
+      <div class="plato-pie">
+        <span class="precio">${pesos(p.precio)}</span>
+        ${pts > 0 ? `<span class="gana">+${pts} pts</span>` : ''}
+        <span class="acc">${acc}</span>
+      </div>
+    </div>
+  </article>`;
+}
+function ordenarCategorias(cats) {
+  return [...cats].sort((a, b) => {
+    const ia = ORDEN_CATEGORIAS.indexOf(a), ib = ORDEN_CATEGORIAS.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+  });
+}
+function slug(t) { return 'cat-' + String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-'); }
+
+function renderMenu() {
+  const cont = $('#contenidoMenu');
+  if (!S.menuCargado) return;
+  const todos = platosArray();
+  const disp = todos.filter(p => p.disponible);
+  const noDisp = todos.filter(p => !p.disponible);
+  const ocultar = S.config.ocultar_no_disponibles !== false;
+  const cats = ordenarCategorias(new Set(disp.map(p => p.categoria || 'Otros')));
+
+  let html = '';
+  if (!disp.length) html += `<div class="vacio">Hoy estamos preparando el menú. Escríbenos por WhatsApp para saber qué hay disponible. 💬</div>`;
+  for (const c of cats) {
+    const items = disp.filter(p => (p.categoria || 'Otros') === c).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    html += `<section class="seccion" id="${slug(c)}"><h2><span class="ico">${ICONOS_CATEGORIA[c] || '🔥'}</span> ${esc(c)}</h2><div class="grid">${items.map((p, i) => tarjetaPlato(p, i)).join('')}</div></section>`;
+  }
+  if (!ocultar && noDisp.length) {
+    html += `<section class="seccion" id="cat-no-disponible"><h2><span class="ico">⏳</span> No disponible hoy</h2><div class="grid">${noDisp.map((p, i) => tarjetaPlato(p, i)).join('')}</div></section>`;
+  }
+  cont.classList.toggle('animar', !renderMenu.yaAnimo);
+  cont.innerHTML = html;
+  if (!renderMenu.yaAnimo) setTimeout(() => { renderMenu.yaAnimo = true; cont.classList.remove('animar'); }, 1400);
+
+  const chips = cats.map(c => `<button class="chip" data-accion="ir-cat" data-cat="${slug(c)}">${ICONOS_CATEGORIA[c] || '🔥'} ${esc(c)}</button>`);
+  if (!ocultar && noDisp.length) chips.push(`<button class="chip" data-accion="ir-cat" data-cat="cat-no-disponible">⏳ No disponible hoy</button>`);
+  $('#chips').innerHTML = chips.join('');
+  observarSecciones();
+  renderAhora(); renderCinta(); renderCreditos();
+}
+
+/* Marca la categoría visible mientras el cliente baja por el menú */
+let observador = null;
+function observarSecciones() {
+  if (!('IntersectionObserver' in window)) return;
+  observador?.disconnect();
+  observador = new IntersectionObserver(entradas => {
+    entradas.forEach(e => {
+      if (!e.isIntersecting) return;
+      document.querySelectorAll('.chip').forEach(c => {
+        const activo = c.dataset.cat === e.target.id;
+        c.classList.toggle('activo', activo);
+        if (activo) c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      });
+    });
+  }, { rootMargin: '-140px 0px -60% 0px' });
+  document.querySelectorAll('.seccion').forEach(s => observador.observe(s));
+}
+
+/* ---------- Render: recomendados según la hora ---------- */
+function renderAhora() {
+  const el = $('#ahora');
+  const m = MOMENTOS[momentoActual()];
+  const disp = platosArray().filter(p => p.disponible);
+  let lista = disp.filter(p => m.cats.includes(p.categoria));
+  if (lista.length < 3) lista = lista.concat(disp.filter(p => !lista.includes(p)));
+  lista = lista.slice(0, 8);
+  if (!lista.length) { el.classList.add('oculto'); return; }
+  el.classList.remove('oculto');
+  const animar = !renderAhora.yaAnimo; renderAhora.yaAnimo = true;
+  el.innerHTML = `
+    <div class="ahora-cab"><h2><small>🔥 Recomendado para ahora</small>${m.rec}</h2></div>
+    <div class="carrusel ${animar ? 'animar' : ''}">${lista.map((p, i) => {
+      const cant = S.carrito[p.id] || 0;
+      const acc = !S.config.abierto ? `<span class="etq-nd" style="color:var(--muted);background:var(--crema-2)">Cerrado</span>`
+        : cant ? `<div class="cant"><button data-accion="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${cant}</span><button data-accion="mas" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`
+        : `<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">Agregar</button>`;
+      return `<article class="destacado" style="--i:${i}">
+        <div class="plato-img">${imagenPlato(p)}</div>
+        <div class="cuerpo"><b>${esc(p.nombre)}</b><span class="gana" style="align-self:flex-start">+${puntosPor(p.precio)} pts</span>
+        <div class="fila"><span class="precio">${pesos(p.precio)}</span>${acc}</div></div></article>`;
+    }).join('')}</div>`;
+}
+
+/* ---------- Créditos de fotos de referencia (licencias Creative Commons) ---------- */
+function renderCreditos() {
+  const cred = platosArray().filter(p => p.imagen && p.credito && p.credito.autor);
+  $('#creditos').classList.toggle('oculto', !cred.length);
+  $('#listaCreditos').innerHTML = cred.map(p => `<li>${esc(p.nombre)}: foto de ${esc(p.credito.autor)}, ${esc(p.credito.licencia)}${p.credito.fuente ? ` · <a href="${esc(p.credito.fuente)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}</li>`).join('');
+}
+
+/* ---------- Render: cinta de platos ---------- */
+function renderCinta() {
+  const disp = platosArray().filter(p => p.disponible);
+  if (!disp.length) { $('#cinta').innerHTML = ''; return; }
+  const items = disp.map(p => `<span>${ORIGEN[p.origen]?.html || (ICONOS_CATEGORIA[p.categoria] || '🔥')} ${esc(p.nombre)}</span>`).join('');
+  $('#cinta').innerHTML = items + items; // duplicado para que el desplazamiento sea continuo
+}
+
+/* ---------- Saludo y ambiente según la hora ---------- */
+function aplicarMomento() {
+  const k = momentoActual(), m = MOMENTOS[k];
+  document.body.className = document.body.className.replace(/\bm-\S+/g, '').trim() + ' m-' + k;
+  $('#saludo').textContent = m.saludo;
+  $('#heroTitulo').innerHTML = m.titulo;
+  $('#ctaMenu').textContent = m.cta;
+}
+function crearChispas() {
+  const c = $('#chispas');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let html = '';
+  for (let i = 0; i < 22; i++) {
+    const x = Math.random() * 100, t = 3 + Math.random() * 4, d = 4 + Math.random() * 5, r = -Math.random() * 9, dx = (Math.random() - .5) * 120;
+    html += `<i style="--x:${x}%;--t:${t}px;--d:${d}s;--r:${r}s;--dx:${dx}px"></i>`;
+  }
+  c.innerHTML = html;
+}
+
+/* Burbuja de puntos y chispas al agregar */
+function celebrar(boton, pts) {
+  if (!boton) return;
+  const r = boton.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top;
+  if (pts > 0) {
+    const b = document.createElement('div');
+    b.className = 'burbuja'; b.textContent = `+${pts} ⭐`;
+    b.style.left = x + 'px'; b.style.top = (y - 8) + 'px';
+    document.body.appendChild(b); setTimeout(() => b.remove(), 1000);
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colores = ['#f6c42f', '#2453a8', '#d8352a', '#ff8a3d'];
+  for (let i = 0; i < 10; i++) {
+    const c = document.createElement('i');
+    const ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 40;
+    c.className = 'chispa-click';
+    c.style.cssText = `left:${x}px;top:${y + r.height / 2}px;background:${colores[i % 4]};--dx:${Math.cos(ang) * dist}px;--dy:${Math.sin(ang) * dist}px`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 650);
+  }
+}
+
+/* ---------- Render: barra del carrito ---------- */
+function renderBarra(animar) {
+  const n = cantidadTotal();
+  const b = $('#barraCarrito');
+  b.classList.toggle('visible', n > 0);
+  $('#barraCnt').textContent = n;
+  $('#barraTotal').textContent = pesos(totalFinal());
+  const pts = puntosPor(totalFinal());
+  $('#barraPts').textContent = S.user ? `Ganas +${pts} puntos` : `Inicia sesión y gana +${pts} pts`;
+  if (animar) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+
+/* ---------- Render: sección club ---------- */
+function renderClub() {
+  const el = $('#club');
+  const f = S.fidelidad;
+  const recs = listaRecompensas();
+  if (!S.user) {
+    el.innerHTML = `
+      <div>
+        <h2><small>Club Fogón de Nacha</small>Cada pedido te acerca a tu próximo plato gratis.</h2>
+        <div class="niveles">${NIVELES.map(n => `<span>${n.icono} ${n.nombre}${n.mult > 1 ? ` · x${n.mult} pts` : ''}</span>`).join('')}</div>
+        <div class="acciones">
+          <button class="btn btn-dorado" data-accion="auth" data-modo="registro">Crear cuenta gratis · +${f.bono_bienvenida || 0} pts</button>
+          <button class="btn btn-fantasma" data-accion="auth" data-modo="ingreso">Ya tengo cuenta</button>
+        </div>
+      </div>
+      <div class="pasos">
+        <div class="paso"><b>🎁</b><strong>Regístrate</strong>+${f.bono_bienvenida || 0} puntos de bienvenida</div>
+        <div class="paso"><b>🍽️</b><strong>Pide</strong>${f.puntos_por_cada_1000 || 1} pt por cada $1.000</div>
+        <div class="paso"><b>⭐</b><strong>Canjea</strong>${recs[0] ? esc(recs[0].nombre) : 'Descuentos'} y más</div>
+      </div>`;
+    return;
+  }
+  const saldo = S.puntos?.saldo || 0, acum = S.puntos?.acumulado || 0;
+  const niv = nivelDe(acum), sig = siguienteNivel(acum);
+  const proxRec = recs.find(r => (r.puntos || 0) > saldo);
+  const nombre = (S.perfil?.nombre || S.user.displayName || '').split(' ')[0] || 'amig@';
+  let progreso;
+  if (proxRec) {
+    const pct = Math.min(100, Math.round(saldo / proxRec.puntos * 100));
+    progreso = `<div class="barra"><i style="width:${pct}%"></i></div><p class="nota">Te faltan <b>${proxRec.puntos - saldo} pts</b> para <b>${esc(proxRec.nombre)}</b>.</p>`;
+  } else if (recs.length) {
+    progreso = `<div class="barra"><i style="width:100%"></i></div><p class="nota">🎉 ¡Ya puedes canjear cualquier recompensa en tu próximo pedido!</p>`;
+  } else progreso = '';
+  el.innerHTML = `
+    <div>
+      <h2><small>Club Fogón de Nacha</small>¡Hola, ${esc(nombre)}! 👋</h2>
+      <div class="saldo-grande"><span class="n">${saldo}</span><span class="u">puntos</span></div>
+      <span class="nivel">${niv.icono} Nivel ${niv.nombre}${niv.mult > 1 ? ` · x${niv.mult}` : ''}</span>
+      ${progreso}
+      ${sig ? `<p class="nota">Acumula ${sig.min - acum} pts más para subir a ${sig.icono} ${sig.nombre} y ganar x${sig.mult} puntos.</p>` : `<p class="nota">Estás en el nivel más alto. ¡Gracias por ser de la casa! 👑</p>`}
+    </div>
+    <div class="acciones" style="margin:0">
+      <button class="btn btn-dorado" data-accion="abrir-cuenta">Ver recompensas y pedidos</button>
+    </div>`;
+}
+
+/* ---------- Render: botón de cuenta ---------- */
+function renderBotonCuenta() {
+  const av = $('#btnCuenta .av');
+  if (S.user) {
+    const n = S.perfil?.nombre || S.user.displayName || S.user.email || S.user.phoneNumber || '?';
+    av.textContent = n.trim().charAt(0).toUpperCase();
+    $('#btnCuentaTxt').innerHTML = `<span class="pts">⭐ ${S.puntos?.saldo ?? 0}</span>`;
+    $('#ctaClub').textContent = `⭐ Tienes ${S.puntos?.saldo ?? 0} puntos`;
+  } else {
+    av.textContent = '👤';
+    $('#btnCuentaTxt').textContent = 'Ingresar';
+    $('#ctaClub').textContent = '⭐ Únete al Club';
+  }
+}
+
+/* ---------- Render: carrito ---------- */
+function renderCarrito() {
+  const lineas = lineasCarrito();
+  const cuerpo = $('#carritoCuerpo');
+  if (!lineas.length) {
+    cuerpo.innerHTML = `<div class="vacio" style="margin-top:8px">Tu pedido está vacío. Agrega algo rico del menú 🍽️</div>`;
+    $('#btnEnviar').disabled = true;
+    return;
+  }
+  const f = S.form;
+  const recs = listaRecompensas();
+  const disp = saldoDisponible();
+  const pts = puntosPor(totalFinal());
+
+  let bloqueRecompensas = '';
+  if (S.user && recs.length) {
+    bloqueRecompensas = `<div class="grupo"><span class="lbl">🎁 Usa tus puntos (tienes ${disp} disponibles)</span><div class="recompensas">
+      ${recs.map(r => {
+        const ok = (r.puntos || 0) <= disp;
+        const sel = S.recompensaSel === r.id && ok;
+        return `<button class="recomp ${sel ? 'sel' : ''} ${ok ? '' : 'bloq'}" data-accion="elegir-recompensa" data-id="${esc(r.id)}" ${ok ? '' : 'disabled'}>
+          <span class="ico">${sel ? '✅' : '🎁'}</span>
+          <span class="t"><b>${esc(r.nombre)}</b><small>${ok ? `Descuento de ${pesos(r.descuento)}` : `Te faltan ${(r.puntos || 0) - disp} pts`}</small></span>
+          <span class="p">${r.puntos} pts</span></button>`;
+      }).join('')}
+    </div>${puntosReservados() ? `<p class="aviso-mini">Tienes ${puntosReservados()} pts reservados en pedidos pendientes de confirmar.</p>` : ''}</div>`;
+  }
+
+  cuerpo.innerHTML = `
+    <div>${lineas.map(l => `
+      <div class="linea-item">
+        <div class="n"><b>${esc(l.nombre)}</b><small>${pesos(l.precio)} c/u · ${pesos(l.precio * l.cant)}</small></div>
+        <div class="cant"><button data-accion="menos" data-id="${esc(l.id)}" aria-label="Quitar uno">−</button><span>${l.cant}</span><button data-accion="mas" data-id="${esc(l.id)}" aria-label="Agregar uno">+</button></div>
+      </div>`).join('')}
+    </div>
+
+    ${!S.user && CONFIGURADO ? `<div class="empuje"><span style="font-size:1.4rem">⭐</span><span>Con este pedido ganarías <b>${puntosPor(totalFinal())} puntos</b>${S.fidelidad.bono_bienvenida ? ` + ${S.fidelidad.bono_bienvenida} de bienvenida` : ''}.</span><button data-accion="auth" data-modo="registro">Unirme</button></div>` : ''}
+
+    ${bloqueRecompensas}
+
+    <div class="grupo"><span class="lbl">¿Cómo lo quieres?</span>
+      <div class="seg">${['Domicilio', 'Recoger en local'].map(t => `<button class="${S.entrega === t ? 'activo' : ''}" data-accion="entrega" data-valor="${t}">${t === 'Domicilio' ? '🛵 Domicilio' : '🏠 Recoger en local'}</button>`).join('')}</div>
+    </div>
+    <div class="grupo"><label for="fNombre">Nombre</label><input class="campo" id="fNombre" data-campo="nombre" autocomplete="name" placeholder="¿A nombre de quién?" value="${esc(f.nombre)}"></div>
+    <div class="grupo ${S.entrega === 'Domicilio' ? '' : 'oculto'}"><label for="fDir">Dirección de entrega</label><input class="campo" id="fDir" data-campo="direccion" autocomplete="street-address" placeholder="Barrio, calle, número, referencia" value="${esc(f.direccion)}"></div>
+    <div class="grupo"><span class="lbl">Método de pago</span>
+      <div class="seg">${METODOS_PAGO.map(m => `<button class="${S.pago === m ? 'activo' : ''}" data-accion="pago" data-valor="${m}">${m}</button>`).join('')}</div>
+    </div>
+    <div class="grupo"><label for="fNotas">Notas (opcional)</label><textarea class="campo" id="fNotas" data-campo="notas" placeholder="Ej: sin cebolla, huevos revueltos, cambio para $50.000">${esc(f.notas)}</textarea></div>
+
+    <div class="resumen">
+      <div><span>Subtotal</span><span>${pesos(subtotal())}</span></div>
+      ${descuento() ? `<div class="desc"><span>🎁 ${esc(recompensaElegida().nombre)}</span><span>−${pesos(descuento())}</span></div>` : ''}
+      ${S.entrega === 'Domicilio' ? `<div style="color:var(--muted);font-size:.84rem"><span>Domicilio</span><span>Se confirma por WhatsApp</span></div>` : ''}
+      <div class="tot"><span>Total</span><span>${pesos(totalFinal())}</span></div>
+      ${S.user ? `<div class="gan"><span>⭐ Puntos que ganarás</span><span>+${pts}</span></div>` : ''}
+    </div>
+    ${S.user ? `<p class="aviso-mini">Tus puntos se suman cuando el restaurante confirme la entrega del pedido.</p>` : ''}`;
+
+  const btn = $('#btnEnviar');
+  btn.disabled = !S.config.abierto;
+  btn.textContent = S.config.abierto ? `Enviar pedido por WhatsApp · ${pesos(totalFinal())}` : 'Estamos cerrados en este momento';
+}
+
+/* ---------- Envío del pedido ---------- */
+function construirMensaje(codigo) {
+  const lineas = lineasCarrito();
+  const r = recompensaElegida();
+  const f = S.form;
+  const t = [];
+  t.push('🔥 *NUEVO PEDIDO · El Fogón de Nacha*');
+  if (codigo) t.push(`🧾 Pedido: *#${codigo}*`);
+  t.push('');
+  t.push(`👤 *Cliente:* ${f.nombre.trim()}`);
+  t.push(`📦 *Entrega:* ${S.entrega}`);
+  if (S.entrega === 'Domicilio') t.push(`📍 *Dirección:* ${f.direccion.trim()}`);
+  t.push(`💳 *Pago:* ${S.pago}`);
+  t.push('');
+  t.push('*🍽️ Detalle del pedido:*');
+  for (const l of lineas) t.push(`• ${l.cant} x ${l.nombre} — ${pesos(l.precio * l.cant)}`);
+  t.push('');
+  t.push(`Subtotal: ${pesos(subtotal())}`);
+  if (r) t.push(`🎁 Recompensa: ${r.nombre} (−${pesos(descuento())}, usa ${r.puntos} pts)`);
+  t.push(`*💰 TOTAL: ${pesos(totalFinal())}*`);
+  if (S.entrega === 'Domicilio') t.push('_(Valor del domicilio por confirmar)_');
+  if (f.notas.trim()) { t.push(''); t.push(`📝 *Notas:* ${f.notas.trim()}`); }
+  if (S.user) { t.push(''); t.push(`⭐ Socio del Club: ${S.user.email || S.user.phoneNumber || ''} · +${puntosPor(totalFinal())} pts al confirmar`); }
+  return t.join('\n');
+}
+
+function validarPedido() {
+  if (!S.config.abierto) { toast('Estamos cerrados en este momento.'); return false; }
+  if (!lineasCarrito().length) { toast('Tu pedido está vacío.'); return false; }
+  if (!S.form.nombre.trim()) { toast('Escribe tu nombre, por favor.'); $('#fNombre')?.focus(); return false; }
+  if (S.entrega === 'Domicilio' && !S.form.direccion.trim()) { toast('Escribe la dirección de entrega.'); $('#fDir')?.focus(); return false; }
+  return true;
+}
+
+function enviarPedido() {
+  if (!validarPedido()) return;
+  let codigo = '';
+  // Si el cliente inició sesión, el pedido se guarda para que el restaurante lo confirme y sume los puntos
+  if (S.user && FB) {
+    const nuevo = FB.push(FB.ref(FB.db, `${RAIZ}/pedidos`));
+    codigo = nuevo.key.slice(-6).toUpperCase();
+    const r = recompensaElegida();
+    const pedido = {
+      uid: S.user.uid,
+      codigo,
+      cliente: { nombre: S.form.nombre.trim(), email: S.user.email || '', telefono: S.user.phoneNumber || S.perfil?.telefono || '' },
+      entrega: S.entrega,
+      direccion: S.entrega === 'Domicilio' ? S.form.direccion.trim() : '',
+      pago: S.pago,
+      notas: S.form.notas.trim(),
+      items: lineasCarrito().map(l => ({ id: l.id, nombre: l.nombre, precio: l.precio, cantidad: l.cant })),
+      subtotal: subtotal(),
+      descuento: descuento(),
+      total: totalFinal(),
+      recompensa: r ? { id: r.id, nombre: r.nombre, puntos: Number(r.puntos) || 0, descuento: Number(r.descuento) || 0 } : null,
+      puntos_estimados: puntosPor(totalFinal()),
+      estado: 'pendiente',
+      fecha: FB.serverTimestamp()
+    };
+    FB.set(nuevo, pedido).catch(err => { console.error(err); toast('No se pudo registrar el pedido para tus puntos. Avísale al restaurante por WhatsApp.'); });
+    // Guarda la dirección como predeterminada en el perfil
+    if (S.form.direccion.trim() && S.perfil && S.perfil.direccion !== S.form.direccion.trim()) {
+      FB.update(FB.ref(FB.db, `${RAIZ}/clientes/${S.user.uid}`), { direccion: S.form.direccion.trim() }).catch(() => {});
+    }
+  }
+  const url = `https://wa.me/${soloDigitos(S.config.whatsapp)}?text=${encodeURIComponent(construirMensaje(codigo))}`;
+  const ventana = window.open(url, '_blank');
+  if (!ventana) window.location.href = url;
+
+  S.carrito = {}; S.recompensaSel = null; S.form.notas = '';
+  guardarLocal('fogon_carrito', S.carrito); guardarLocal('fogon_form', S.form);
+  cerrarHojas(); renderMenu(); renderBarra();
+  toast(S.user ? '¡Pedido enviado! Tus puntos se suman al confirmar la entrega ⭐' : '¡Pedido enviado por WhatsApp! 🔥', 4000);
+}
+
+/* ---------- Hoja de cuenta ---------- */
+function renderCuenta() {
+  const c = $('#cuentaCuerpo');
+  if (!CONFIGURADO) {
+    $('#cuentaTitulo').textContent = 'Club Fogón';
+    c.innerHTML = `<div class="vacio">El Club de puntos se activa cuando conectes Firebase (pega tus credenciales en <code>firebaseConfig</code>).</div>`;
+    return;
+  }
+  if (!S.user) { renderAuth(); return; }
+  $('#cuentaTitulo').textContent = 'Mi cuenta';
+  const saldo = S.puntos?.saldo || 0, acum = S.puntos?.acumulado || 0;
+  const niv = nivelDe(acum), sig = siguienteNivel(acum);
+  const pctNivel = sig ? Math.min(100, Math.round((acum - niv.min) / (sig.min - niv.min) * 100)) : 100;
+  const recs = listaRecompensas();
+  const disp = saldoDisponible();
+
+  let contenidoTab = '';
+  if (S.tabCuenta === 'recompensas') {
+    contenidoTab = recs.length ? `<div class="recompensas">${recs.map(r => {
+      const ok = (r.puntos || 0) <= disp;
+      const pct = Math.min(100, Math.round(disp / (r.puntos || 1) * 100));
+      return `<div class="recomp ${ok ? '' : 'bloq'}" style="${ok ? 'border-color:var(--dorado)' : ''}">
+        <span class="ico">${ok ? '🎉' : '🔒'}</span>
+        <span class="t"><b>${esc(r.nombre)}</b><small>${ok ? 'Disponible: úsala en tu próximo pedido' : `Te faltan ${(r.puntos || 0) - disp} pts`}</small>
+        ${ok ? '' : `<span class="barra" style="background:var(--crema-2);height:6px;display:block"><i style="width:${pct}%"></i></span>`}</span>
+        <span class="p">${r.puntos} pts</span></div>`;
+    }).join('')}</div>` : `<div class="vacio">Pronto habrá recompensas para canjear.</div>`;
+  } else if (S.tabCuenta === 'pedidos') {
+    const ps = [...S.pedidos].sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+    contenidoTab = ps.length ? `<div class="lista-mini">${ps.map(p => `
+      <div class="mini"><div class="t"><b>#${esc(p.codigo || '')} · ${pesos(p.total)}</b>
+      <small>${fecha(p.fecha)} · ${(p.items || []).reduce((s, i) => s + (i.cantidad || 0), 0)} productos</small></div>
+      <div style="text-align:right"><span class="est ${esc(p.estado)}">${esc(p.estado)}</span><br>
+      <small class="${p.estado === 'entregado' ? 'mas' : ''}" style="font-size:.78rem">${p.estado === 'entregado' ? `+${p.puntos_ganados || 0} pts` : p.estado === 'pendiente' ? `~${p.puntos_estimados || 0} pts` : ''}</small></div></div>`).join('')}</div>`
+      : `<div class="vacio">Aún no tienes pedidos. ¡Tu primer plato te espera! 🍽️</div>`;
+  } else if (S.tabCuenta === 'historial') {
+    const hs = [...S.historial].sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+    contenidoTab = hs.length ? `<div class="lista-mini">${hs.map(h => `
+      <div class="mini"><div class="t"><b>${esc(h.detalle || h.tipo)}</b><small>${fecha(h.fecha)}</small></div>
+      <span class="${(h.puntos || 0) >= 0 ? 'mas' : 'menos'}">${(h.puntos || 0) >= 0 ? '+' : ''}${h.puntos || 0}</span></div>`).join('')}</div>`
+      : `<div class="vacio">Aquí verás cada punto que ganes o canjees.</div>`;
+  } else {
+    contenidoTab = `
+      <div class="grupo" style="margin-top:4px"><label for="pNombre">Nombre</label><input class="campo" id="pNombre" value="${esc(S.perfil?.nombre || '')}"></div>
+      <div class="grupo"><label for="pTel">Celular (opcional)</label><input class="campo" id="pTel" inputmode="tel" value="${esc(S.perfil?.telefono || '')}"></div>
+      <div class="grupo"><label for="pDir">Dirección predeterminada</label><input class="campo" id="pDir" value="${esc(S.perfil?.direccion || '')}"></div>
+      <button class="btn btn-primario btn-bloque" style="margin-top:16px" data-accion="guardar-perfil">Guardar datos</button>
+      <button class="btn btn-linea btn-bloque" style="margin-top:10px" data-accion="salir">Cerrar sesión</button>`;
+  }
+
+  c.innerHTML = `
+    <div class="tarjeta-club">
+      <div class="fila"><div><div class="nom">${esc(S.perfil?.nombre || S.user.displayName || 'Cliente')}</div><div class="mail">${esc(S.user.email || S.user.phoneNumber || '')}</div></div><span class="nivel">${niv.icono} ${niv.nombre}</span></div>
+      <div class="saldo-grande"><span class="n">${saldo}</span><span class="u">puntos disponibles</span></div>
+      <div class="barra"><i style="width:${pctNivel}%"></i></div>
+      <p class="nota" style="font-size:.82rem;opacity:.85">${sig ? `${acum} / ${sig.min} pts acumulados para ${sig.icono} ${sig.nombre} (x${sig.mult} puntos)` : `${acum} pts acumulados · Nivel máximo 👑`}</p>
+    </div>
+    <div class="tabs">
+      ${[['recompensas', 'Premios'], ['pedidos', 'Pedidos'], ['historial', 'Puntos'], ['perfil', 'Perfil']].map(([k, t]) => `<button class="${S.tabCuenta === k ? 'activo' : ''}" data-accion="tab-cuenta" data-tab="${k}">${t}</button>`).join('')}
+    </div>
+    ${contenidoTab}`;
+}
+
+const ICONO_GOOGLE = `<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const ICONO_TEL = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>`;
+
+function renderAuth(mensajeError = '') {
+  const c = $('#cuentaCuerpo');
+  const bono = S.fidelidad.bono_bienvenida || 0;
+  // Paso 2 del celular: escribir el código que llegó por SMS
+  if (S.modoAuth === 'telefono' && S.confirmacionSms) {
+    $('#cuentaTitulo').textContent = 'Escribe el código';
+    c.innerHTML = `
+      <p style="margin-bottom:14px">Te enviamos un código por mensaje de texto al <b>+57 ${esc(S.datosSms.numero)}</b>.</p>
+      <form id="formCodigo" novalidate>
+        <input class="campo codigo" id="smsCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+        <p class="error" id="authError">${esc(mensajeError)}</p>
+        <button class="btn btn-primario btn-bloque" type="submit" style="margin-top:6px">Entrar</button>
+      </form>
+      <button class="mas-opciones" data-accion="auth" data-modo="telefono">Cambiar número o reenviar</button>`;
+    setTimeout(() => $('#smsCodigo')?.focus(), 200);
+    return;
+  }
+  // Paso 1 del celular: nombre y número
+  if (S.modoAuth === 'telefono') {
+    $('#cuentaTitulo').textContent = 'Entrar con tu celular';
+    c.innerHTML = `
+      <div class="bono"><span style="font-size:1.6rem">🎁</span><span>Si eres nuevo, recibes <b>${bono} puntos</b> de bienvenida.</span></div>
+      <form id="formTelefono" novalidate>
+        <div class="grupo" style="margin-top:0"><label for="smsNombre">¿Cómo te llamas?</label><input class="campo" id="smsNombre" autocomplete="name" placeholder="Tu nombre" value="${esc(S.datosSms.nombre)}"></div>
+        <div class="grupo"><label for="smsNumero">Número de celular</label><div class="prefijo"><span>+57</span><input class="campo" id="smsNumero" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567" value="${esc(S.datosSms.numero)}"></div></div>
+        <p class="error" id="authError">${esc(mensajeError)}</p>
+        <button class="btn btn-primario btn-bloque" type="submit" id="btnSms" style="margin-top:6px">Enviarme el código</button>
+      </form>
+      <button class="mas-opciones" data-accion="auth" data-modo="registro">← Otras formas de entrar</button>`;
+    return;
+  }
+  const registro = S.modoAuth === 'registro';
+  $('#cuentaTitulo').textContent = registro ? 'Únete al Club' : 'Ingresar';
+  c.innerHTML = `
+    ${registro ? `<div class="bono"><span style="font-size:1.6rem">🎁</span><span>Entra con un toque y recibe <b>${bono} puntos</b> de bienvenida. Gana ${S.fidelidad.puntos_por_cada_1000 || 1} punto por cada $1.000.</span></div>` : ''}
+    <button class="btn-ingreso" data-accion="google">${ICONO_GOOGLE} Continuar con Google</button>
+    <button class="btn-ingreso tel" data-accion="auth" data-modo="telefono">${ICONO_TEL} Continuar con mi celular</button>
+    <p class="error" id="authError">${esc(mensajeError)}</p>
+    ${S.verCorreo ? `
+    <div class="sep">con tu correo</div>
+    <form id="formAuth" novalidate>
+      ${registro ? `<div class="grupo" style="margin-top:0"><label for="aNombre">Nombre</label><input class="campo" id="aNombre" autocomplete="name" required placeholder="Tu nombre"></div>` : ''}
+      <div class="grupo" ${registro ? '' : 'style="margin-top:0"'}><label for="aEmail">Correo</label><input class="campo" id="aEmail" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com"></div>
+      <div class="grupo"><label for="aPass">Contraseña</label><input class="campo" id="aPass" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" required minlength="6" placeholder="Mínimo 6 caracteres"></div>
+      <button class="btn btn-linea btn-bloque" type="submit" style="margin-top:12px">${registro ? 'Crear cuenta con correo' : 'Ingresar con correo'}</button>
+    </form>
+    <p style="text-align:center;margin-top:14px;font-size:.88rem">
+      ${registro ? `¿Ya tienes cuenta con correo? <button class="link" data-accion="auth" data-modo="ingreso">Ingresa aquí</button>` : `¿No tienes cuenta? <button class="link" data-accion="auth" data-modo="registro">Créala aquí</button>`}
+      ${registro ? '' : ` · <button class="link" data-accion="olvide">Olvidé mi contraseña</button>`}
+    </p>` : `<button class="mas-opciones" data-accion="ver-correo">Prefiero usar mi correo</button>`}`;
+}
+
+/* ---------- Ingreso con celular (SMS) ---------- */
+async function enviarSms(ev) {
+  ev.preventDefault();
+  if (!FB) return;
+  const nombre = $('#smsNombre').value.trim();
+  const numero = soloDigitos($('#smsNumero').value);
+  S.datosSms = { nombre, numero };
+  if (numero.length !== 10) { $('#authError').textContent = 'Escribe tu número de 10 dígitos, sin el +57.'; return; }
+  const btn = $('#btnSms'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    if (!window.__verificadorSms) window.__verificadorSms = new FB.RecaptchaVerifier(FB.auth, 'btnSms', { size: 'invisible' });
+    S.confirmacionSms = await FB.signInWithPhoneNumber(FB.auth, '+57' + numero, window.__verificadorSms);
+    renderAuth();
+  } catch (e) {
+    console.error(e);
+    try { window.__verificadorSms?.clear(); } catch { }
+    window.__verificadorSms = null;
+    renderAuth(errorAuth(e));
+  }
+}
+async function confirmarCodigo(ev) {
+  ev.preventDefault();
+  const codigo = soloDigitos($('#smsCodigo').value);
+  if (codigo.length < 6) { $('#authError').textContent = 'El código tiene 6 dígitos.'; return; }
+  const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true;
+  registrandoConCorreo = true;
+  try {
+    const cred = await S.confirmacionSms.confirm(codigo);
+    if (S.datosSms.nombre && !cred.user.displayName) await FB.updateProfile(cred.user, { displayName: S.datosSms.nombre });
+    await asegurarPerfil(cred.user, S.datosSms.nombre || cred.user.displayName);
+    S.confirmacionSms = null;
+    S.modoAuth = 'registro';
+    S.tabCuenta = 'recompensas';
+    renderCuenta();
+  } catch (e) {
+    console.error(e);
+    btn.disabled = false;
+    $('#authError').textContent = errorAuth(e);
+  } finally { registrandoConCorreo = false; }
+}
+
+/* ---------- Ingreso con Google ---------- */
+async function entrarConGoogle() {
+  if (!FB) return;
+  const proveedor = new FB.GoogleAuthProvider();
+  proveedor.setCustomParameters({ prompt: 'select_account' });
+  const instaladaApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  try {
+    if (instaladaApp) { await FB.signInWithRedirect(FB.auth, proveedor); return; }
+    await FB.signInWithPopup(FB.auth, proveedor);
+  } catch (e) {
+    if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await FB.signInWithRedirect(FB.auth, proveedor); return; } catch (e2) { e = e2; }
+    }
+    const er = $('#authError'); if (er) er.textContent = errorAuth(e);
+  }
+}
+
+function errorAuth(e) {
+  const m = {
+    'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+    'auth/wrong-password': 'Correo o contraseña incorrectos.',
+    'auth/user-not-found': 'No encontramos una cuenta con ese correo.',
+    'auth/email-already-in-use': 'Ese correo ya tiene una cuenta. Intenta ingresar.',
+    'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+    'auth/invalid-email': 'Revisa el correo, parece que no es válido.',
+    'auth/missing-password': 'Escribe tu contraseña.',
+    'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
+    'auth/popup-blocked': 'Tu navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta de nuevo.',
+    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.',
+    'auth/network-request-failed': 'Sin conexión. Revisa tu internet.',
+    'auth/unauthorized-domain': 'Este dominio no está autorizado en Firebase Authentication.',
+    'auth/invalid-phone-number': 'Ese número no parece válido. Escríbelo sin el +57.',
+    'auth/missing-phone-number': 'Escribe tu número de celular.',
+    'auth/invalid-verification-code': 'El código no es correcto. Revísalo e intenta de nuevo.',
+    'auth/code-expired': 'El código venció. Pide uno nuevo.',
+    'auth/quota-exceeded': 'Se alcanzó el límite de mensajes por hoy. Intenta con Google o con tu correo.',
+    'auth/operation-not-allowed': 'Esta forma de entrar aún no está activada. Usa Google o tu correo.',
+    'auth/billing-not-enabled': 'El ingreso con celular aún no está activado. Usa Google o tu correo.',
+    'auth/captcha-check-failed': 'No pudimos verificar que eres humano. Intenta de nuevo.'
+  };
+  return m[e?.code] || 'Ocurrió un error. Intenta de nuevo.';
+}
+
+async function enviarAuth(ev) {
+  ev.preventDefault();
+  if (!FB) return;
+  const email = $('#aEmail').value.trim(), pass = $('#aPass').value;
+  const btn = ev.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    if (S.modoAuth === 'registro') {
+      const nombre = $('#aNombre').value.trim();
+      if (!nombre) { $('#authError').textContent = 'Escribe tu nombre.'; btn.disabled = false; return; }
+      registrandoConCorreo = true;
+      try {
+        const cred = await FB.createUserWithEmailAndPassword(FB.auth, email, pass);
+        await FB.updateProfile(cred.user, { displayName: nombre });
+        await asegurarPerfil(cred.user, nombre);
+      } finally { registrandoConCorreo = false; }
+    } else {
+      await FB.signInWithEmailAndPassword(FB.auth, email, pass);
+    }
+  } catch (e) {
+    console.error(e);
+    const el = $('#authError'); if (el) el.textContent = errorAuth(e);
+    btn.disabled = false;
+  }
+}
+
+/* Crea el perfil y el bono de bienvenida la primera vez que el cliente entra */
+async function asegurarPerfil(user, nombre) {
+  const refPerfil = FB.ref(FB.db, `${RAIZ}/clientes/${user.uid}`);
+  const snap = await FB.get(refPerfil);
+  if (snap.exists()) return;
+  const bono = Number(S.fidelidad.bono_bienvenida) || 0;
+  const movKey = FB.push(FB.ref(FB.db, `${RAIZ}/historial/${user.uid}`)).key;
+  const cambios = {};
+  cambios[`${RAIZ}/clientes/${user.uid}`] = { nombre: nombre || user.displayName || '', email: user.email || '', telefono: user.phoneNumber || '', direccion: '', creado: FB.serverTimestamp() };
+  cambios[`${RAIZ}/puntos/${user.uid}`] = { saldo: bono, acumulado: bono };
+  cambios[`${RAIZ}/historial/${user.uid}/${movKey}`] = { tipo: 'bienvenida', puntos: bono, detalle: '🎁 Bono de bienvenida al Club', fecha: FB.serverTimestamp() };
+  try {
+    await FB.update(FB.ref(FB.db), cambios);
+    if (bono) setTimeout(() => toast(`¡Bienvenid@ al Club! Recibiste ${bono} puntos 🎁`, 4000), 400);
+  } catch (e) {
+    console.error('No se pudo crear el perfil', e);
+  }
+}
+
+function escucharUsuario(user) {
+  desuscribirUsuario.forEach(f => f()); desuscribirUsuario = [];
+  S.perfil = null; S.puntos = null; S.historial = []; S.pedidos = [];
+  if (!user) return;
+  const { ref, onValue, query, orderByChild, equalTo, limitToLast, db } = FB;
+  desuscribirUsuario.push(onValue(ref(db, `${RAIZ}/clientes/${user.uid}`), s => {
+    S.perfil = s.val();
+    if (S.perfil) {
+      if (!S.form.nombre) S.form.nombre = S.perfil.nombre || '';
+      if (!S.form.direccion) S.form.direccion = S.perfil.direccion || '';
+    }
+    renderTodoUsuario();
+  }));
+  desuscribirUsuario.push(onValue(ref(db, `${RAIZ}/puntos/${user.uid}`), s => {
+    const antes = S.puntos?.saldo;
+    S.puntos = s.val() || { saldo: 0, acumulado: 0 };
+    if (antes !== undefined && S.puntos.saldo > antes) toast(`⭐ ¡Sumaste ${S.puntos.saldo - antes} puntos!`, 3500);
+    renderTodoUsuario(); renderMenu();
+  }));
+  desuscribirUsuario.push(onValue(query(ref(db, `${RAIZ}/historial/${user.uid}`), limitToLast(30)), s => {
+    S.historial = Object.values(s.val() || {}); renderTodoUsuario();
+  }));
+  desuscribirUsuario.push(onValue(query(ref(db, `${RAIZ}/pedidos`), orderByChild('uid'), equalTo(user.uid), limitToLast(15)), s => {
+    S.pedidos = Object.entries(s.val() || {}).map(([id, p]) => ({ id, ...p })); renderTodoUsuario();
+  }, err => console.warn('Pedidos:', err.message)));
+}
+
+function renderTodoUsuario() {
+  renderBotonCuenta(); renderClub(); renderBarra();
+  if ($('#hojaCuenta').classList.contains('abierta')) renderCuenta();
+  if ($('#hojaCarrito').classList.contains('abierta')) renderCarrito();
+}
+
+/* ---------- Hojas ---------- */
+function abrirHoja(id) {
+  document.querySelectorAll('.hoja').forEach(h => h.classList.remove('abierta'));
+  $('#' + id).classList.add('abierta'); $('#capa').classList.add('abierta');
+  document.body.style.overflow = 'hidden';
+}
+function cerrarHojas() {
+  document.querySelectorAll('.hoja').forEach(h => h.classList.remove('abierta'));
+  $('#capa').classList.remove('abierta'); document.body.style.overflow = '';
+}
+
+/* ---------- Eventos (delegación) ---------- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-accion]');
+  if (!el) return;
+  const a = el.dataset.accion;
+  switch (a) {
+    case 'mas': {
+      const p = S.menu[el.dataset.id];
+      const r = el.getBoundingClientRect();
+      const fantasma = { getBoundingClientRect: () => r };
+      if (p && p.disponible && S.config.abierto) celebrar(fantasma, puntosPor(p.precio));
+      cambiarCantidad(el.dataset.id, 1); break;
+    }
+    case 'menos': cambiarCantidad(el.dataset.id, -1); break;
+    case 'ir-cat': {
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('activo', c === el));
+      document.getElementById(el.dataset.cat)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      break;
+    }
+    case 'abrir-carrito': renderCarrito(); abrirHoja('hojaCarrito'); break;
+    case 'abrir-cuenta': renderCuenta(); abrirHoja('hojaCuenta'); break;
+    case 'cerrar-hojas': cerrarHojas(); break;
+    case 'entrega': S.entrega = el.dataset.valor; guardarLocal('fogon_entrega', S.entrega); renderCarrito(); break;
+    case 'pago': S.pago = el.dataset.valor; renderCarrito(); break;
+    case 'elegir-recompensa': S.recompensaSel = S.recompensaSel === el.dataset.id ? null : el.dataset.id; renderCarrito(); renderBarra(); break;
+    case 'enviar-pedido': enviarPedido(); break;
+    case 'auth':
+      if (!CONFIGURADO) { renderCuenta(); abrirHoja('hojaCuenta'); break; }
+      S.modoAuth = el.dataset.modo || 'registro';
+      if (S.modoAuth === 'telefono') S.confirmacionSms = null;
+      if (S.modoAuth === 'ingreso') S.verCorreo = true;
+      renderAuth(); abrirHoja('hojaCuenta'); break;
+    case 'google': entrarConGoogle(); break;
+    case 'ver-correo': S.verCorreo = true; renderAuth(); break;
+    case 'olvide': {
+      const email = $('#aEmail')?.value.trim();
+      if (!email) { $('#authError').textContent = 'Escribe tu correo arriba y vuelve a tocar “Olvidé mi contraseña”.'; break; }
+      try { await FB.sendPasswordResetEmail(FB.auth, email); toast('Te enviamos un correo para restablecer tu contraseña 📩', 4000); }
+      catch (e) { $('#authError').textContent = errorAuth(e); }
+      break;
+    }
+    case 'tab-cuenta': S.tabCuenta = el.dataset.tab; renderCuenta(); break;
+    case 'guardar-perfil': {
+      const datos = { nombre: $('#pNombre').value.trim(), telefono: $('#pTel').value.trim(), direccion: $('#pDir').value.trim() };
+      try {
+        await FB.update(FB.ref(FB.db, `${RAIZ}/clientes/${S.user.uid}`), datos);
+        S.form.nombre = datos.nombre || S.form.nombre; S.form.direccion = datos.direccion || S.form.direccion; guardarLocal('fogon_form', S.form);
+        toast('Datos guardados ✅');
+      } catch { toast('No se pudieron guardar los datos.'); }
+      break;
+    }
+    case 'salir': await FB.signOut(FB.auth); S.tabCuenta = 'recompensas'; cerrarHojas(); toast('Sesión cerrada. ¡Vuelve pronto!'); break;
+  }
+});
+document.addEventListener('input', ev => {
+  const campo = ev.target.dataset?.campo;
+  if (campo) { S.form[campo] = ev.target.value; guardarLocal('fogon_form', S.form); }
+});
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'formAuth') enviarAuth(ev);
+  if (ev.target.id === 'formTelefono') enviarSms(ev);
+  if (ev.target.id === 'formCodigo') confirmarCodigo(ev);
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarHojas(); });
+// Si una imagen falla, mostrar el ícono de la categoría
+document.addEventListener('error', ev => {
+  const img = ev.target;
+  if (img.tagName === 'IMG' && img.classList.contains('plato-foto')) {
+    const ph = document.createElement('div'); ph.className = 'ph'; ph.innerHTML = `<span>${img.dataset.ico || '🔥'}</span>`; img.replaceWith(ph);
+  }
+}, true);
+
+/* ---------- Instalación PWA ---------- */
+let eventoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); eventoInstalar = e; $('#btnInstalar').classList.remove('oculto'); });
+$('#btnInstalar').addEventListener('click', async () => {
+  if (!eventoInstalar) return;
+  eventoInstalar.prompt(); await eventoInstalar.userChoice; eventoInstalar = null; $('#btnInstalar').classList.add('oculto');
+});
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (esIOS && !instalada) $('#pieIos').classList.remove('oculto');
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+$('#anio').textContent = new Date().getFullYear();
+
+/* ---------- Arranque ---------- */
+function aplicarDatos(d) {
+  if (d.config) S.config = { ...S.config, ...d.config };
+  if (d.menu) { S.menu = d.menu; S.menuCargado = true; }
+  if (d.fidelidad) S.fidelidad = { ...S.fidelidad, ...d.fidelidad };
+  if (d.recompensas) S.recompensas = d.recompensas;
+}
+function renderTodo() { renderEstado(); limpiarCarrito(); renderMenu(); renderClub(); renderBotonCuenta(); renderBarra(); }
+
+async function iniciarDemo() {
+  $('#avisoDemo').classList.remove('oculto');
+  try {
+    const r = await fetch('datos-iniciales.json', { cache: 'no-store' });
+    const datos = await r.json();
+    aplicarDatos(datos[RAIZ] || {});
+  } catch {
+    S.menuCargado = true;
+  }
+  renderTodo();
+}
+
+async function iniciarFirebase() {
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const [appMod, dbMod, authMod] = await Promise.all([
+    import(`${base}/firebase-app.js`), import(`${base}/firebase-database.js`), import(`${base}/firebase-auth.js`)
+  ]);
+  const app = appMod.initializeApp(firebaseConfig);
+  const db = dbMod.getDatabase(app);
+  const auth = authMod.getAuth(app);
+  FB = { db, auth, ...dbMod, ...authMod };
+
+  dbMod.onValue(dbMod.ref(db, `${RAIZ}/config`), s => { aplicarDatos({ config: s.val() || {} }); renderTodo(); if ($('#hojaCarrito').classList.contains('abierta')) renderCarrito(); });
+  dbMod.onValue(dbMod.ref(db, `${RAIZ}/menu`), s => { aplicarDatos({ menu: s.val() || {} }); renderTodo(); if ($('#hojaCarrito').classList.contains('abierta')) renderCarrito(); },
+    err => { $('#contenidoMenu').innerHTML = `<div class="vacio">No pudimos cargar el menú (${esc(err.message)}). Revisa las reglas de la base de datos.</div>`; });
+  dbMod.onValue(dbMod.ref(db, `${RAIZ}/fidelidad`), s => { aplicarDatos({ fidelidad: s.val() || {} }); renderTodo(); });
+  dbMod.onValue(dbMod.ref(db, `${RAIZ}/recompensas`), s => { S.recompensas = s.val() || {}; renderTodo(); });
+
+  authMod.onAuthStateChanged(auth, async user => {
+    S.user = user;
+    escucharUsuario(user);
+    if (user && !registrandoConCorreo) await asegurarPerfil(user, user.displayName);
+    renderTodoUsuario();
+    if (user && $('#hojaCuenta').classList.contains('abierta')) { S.tabCuenta = 'recompensas'; renderCuenta(); }
+  });
+}
+
+aplicarMomento(); crearChispas(); setInterval(() => { aplicarMomento(); renderAhora(); }, 5 * 60 * 1000);
+renderEstado(); renderClub(); renderBarra();
+if (CONFIGURADO) iniciarFirebase().catch(e => { console.error(e); $('#contenidoMenu').innerHTML = `<div class="vacio">No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.</div>`; });
+else iniciarDemo();
+</script>
+</body>
+</html>

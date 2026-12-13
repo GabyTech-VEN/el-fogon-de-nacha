@@ -1,0 +1,326 @@
+{
+  "fogon_nacha": {
+    "config": {
+      "whatsapp": "573176922034",
+      "horario": "Todos los días · Día y noche",
+      "abierto": true,
+      "ocultar_no_disponibles": true
+    },
+    "menu": {
+      "plato_01": {
+        "nombre": "Desayuno Especial de Nacha",
+        "descripcion": "Caldo con costilla, arepa santandereana, huevos al gusto y chocolate.",
+        "precio": 14000,
+        "categoria": "Desayunos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Caldo_de_costilla_Paisa.jpg/960px-Caldo_de_costilla_Paisa.jpg",
+        "disponible": true,
+        "origen": "co",
+        "credito": {
+          "autor": "Xemenendura",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Caldo_de_costilla_Paisa.jpg"
+        }
+      },
+      "plato_02": {
+        "nombre": "Empanaditas Caseras",
+        "descripcion": "Crujientes y recién hechas, acompañadas de ají casero de la casa.",
+        "precio": 3000,
+        "categoria": "Desayunos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Colombian_empanadas_with_aj%C3%AD.jpg/960px-Colombian_empanadas_with_aj%C3%AD.jpg",
+        "disponible": true,
+        "origen": "co-ve",
+        "credito": {
+          "autor": "Huhorihe2",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Colombian_empanadas_with_aj%C3%AD.jpg"
+        }
+      },
+      "plato_03": {
+        "nombre": "Hallaca Tradicional",
+        "descripcion": "Preparación artesanal con masa sazonada, carnes y guiso tradicional.",
+        "precio": 10000,
+        "categoria": "Desayunos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Hallacas_venezolanas231224.jpg/960px-Hallacas_venezolanas231224.jpg",
+        "disponible": true,
+        "origen": "ve",
+        "credito": {
+          "autor": "Venezuelametro",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Hallacas_venezolanas231224.jpg"
+        }
+      },
+      "plato_04": {
+        "nombre": "Carne Asada",
+        "descripcion": "Corte jugoso asado al carbón, servido con arroz, papa/yuca, ensalada y sopa del día.",
+        "precio": 18000,
+        "categoria": "Almuerzos y Carnes",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Asado_a.jpg/960px-Asado_a.jpg",
+        "disponible": true,
+        "origen": "co",
+        "credito": {
+          "autor": "Maxd2",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Asado_a.jpg"
+        }
+      },
+      "plato_05": {
+        "nombre": "Carne Sudada",
+        "descripcion": "Carne blandita cocida a fuego lento en hogao criollo con papa, yuca, arroz y sopa del día.",
+        "precio": 16000,
+        "categoria": "Almuerzos y Carnes",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Beef_stew_with_potatoes%2C_carrots%2C_and_peas%2C_plus_German_three-grain_bread_with_butter_and_salt_-_Massachusetts.jpg/960px-Beef_stew_with_potatoes%2C_carrots%2C_and_peas%2C_plus_German_three-grain_bread_with_butter_and_salt_-_Massachusetts.jpg",
+        "disponible": true,
+        "origen": "co",
+        "credito": {
+          "autor": "Daderot",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Beef_stew_with_potatoes,_carrots,_and_peas,_plus_German_three-grain_bread_with_butter_and_salt_-_Massachusetts.jpg"
+        }
+      },
+      "plato_06": {
+        "nombre": "Carne de Cerdo",
+        "descripcion": "Porción generosa de cerdo dorado al punto, con arroz, papa/yuca, ensalada y sopa del día.",
+        "precio": 17000,
+        "categoria": "Almuerzos y Carnes",
+        "imagen": "https://upload.wikimedia.org/wikipedia/commons/9/99/Chuleta_Valluna_-_Colombiana.jpg",
+        "disponible": true,
+        "origen": "co",
+        "credito": {
+          "autor": "Makike.cortes",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Chuleta_Valluna_-_Colombiana.jpg"
+        }
+      },
+      "plato_07": {
+        "nombre": "Lomo Ahumado",
+        "descripcion": "Lomo de cerdo ahumado con sabor artesanal, acompañado de arroz, tajadas, ensalada y sopa.",
+        "precio": 19000,
+        "categoria": "Almuerzos y Carnes",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Asado_de_cerdo_con_costillas_al_estilo_argentino.jpg/960px-Asado_de_cerdo_con_costillas_al_estilo_argentino.jpg",
+        "disponible": false,
+        "origen": "co",
+        "credito": {
+          "autor": "Horacio Cambeiro",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Asado_de_cerdo_con_costillas_al_estilo_argentino.jpg"
+        }
+      },
+      "plato_08": {
+        "nombre": "Mondongo",
+        "descripcion": "Sopa espesa y casera de callo con verduras y especias; incluye seco con arroz y acompañantes.",
+        "precio": 17000,
+        "categoria": "Sopas y Especiales",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sopetr%C3%A1n%2C_2022_-_sopa_de_mondongo.jpg/960px-Sopetr%C3%A1n%2C_2022_-_sopa_de_mondongo.jpg",
+        "disponible": false,
+        "origen": "co",
+        "credito": {
+          "autor": "XalD",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Sopetr%C3%A1n,_2022_-_sopa_de_mondongo.jpg"
+        }
+      },
+      "plato_09": {
+        "nombre": "Carne al Barril",
+        "descripcion": "Corte tierno horneado al barril con corteza dorada y toque ahumado, con acompañamientos.",
+        "precio": 22000,
+        "categoria": "Almuerzos y Carnes",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Smoked_ribs_on_grill.jpg/960px-Smoked_ribs_on_grill.jpg",
+        "disponible": false,
+        "origen": "co",
+        "credito": {
+          "autor": "Jon Sullivan",
+          "licencia": "Dominio público",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Smoked_ribs_on_grill.jpg"
+        }
+      },
+      "plato_10": {
+        "nombre": "Pabellón Criollo",
+        "descripcion": "Carne mechada jugosa, caraotas negras sazonadas, arroz blanco suelto y tajadas de maduro.",
+        "precio": 18000,
+        "categoria": "Sopas y Especiales",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Pabell%C3%B3n_Criollo.jpg/960px-Pabell%C3%B3n_Criollo.jpg",
+        "disponible": false,
+        "origen": "ve",
+        "credito": {
+          "autor": "Seamar31",
+          "licencia": "Dominio público",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Pabell%C3%B3n_Criollo.jpg"
+        }
+      },
+      "plato_11": {
+        "nombre": "Macarrón con Pollo",
+        "descripcion": "Pasta cocida al punto mezclada con pollo desmechado, salsa casera cremosa y queso.",
+        "precio": 16000,
+        "categoria": "Pastas y Pollos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Chicken_macaroni_gratin_%288256535271%29.jpg/960px-Chicken_macaroni_gratin_%288256535271%29.jpg",
+        "disponible": false,
+        "credito": {
+          "autor": "pelican",
+          "licencia": "CC BY-SA 2.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Chicken_macaroni_gratin_(8256535271).jpg"
+        }
+      },
+      "plato_12": {
+        "nombre": "Pollo Frito",
+        "descripcion": "Presas de pollo doradas y crujientes por fuera, jugosas por dentro, con guarnición.",
+        "precio": 16000,
+        "categoria": "Pastas y Pollos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Fried-Chicken-Set.jpg/960px-Fried-Chicken-Set.jpg",
+        "disponible": true,
+        "credito": {
+          "autor": "Evan-Amos",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg"
+        }
+      },
+      "plato_13": {
+        "nombre": "Pechuga a la Plancha",
+        "descripcion": "Filete de pechuga sellado a la plancha con sazón de la casa, ensalada fresca y guarnición.",
+        "precio": 17000,
+        "categoria": "Pastas y Pollos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Pechuga_a_la_plancha_con_guarniciones_en_VIPs_Tlaxcala.jpg/960px-Pechuga_a_la_plancha_con_guarniciones_en_VIPs_Tlaxcala.jpg",
+        "disponible": false,
+        "credito": {
+          "autor": "Isaacvp",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Pechuga_a_la_plancha_con_guarniciones_en_VIPs_Tlaxcala.jpg"
+        }
+      },
+      "plato_14": {
+        "nombre": "Hallacas Navideñas",
+        "descripcion": "Edición especial navideña de masa, carnes, guiso aromático y detalles festivos.",
+        "precio": 12000,
+        "categoria": "Especiales de Temporada",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Hallaca_navidad_%28cropped%29.jpg/960px-Hallaca_navidad_%28cropped%29.jpg",
+        "disponible": false,
+        "origen": "ve",
+        "credito": {
+          "autor": "William A Contreras",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Hallaca_navidad_(cropped).jpg"
+        }
+      },
+      "plato_15": {
+        "nombre": "Pollo a la Broster",
+        "descripcion": "Pollo broster crocante de apanado dorado y jugoso, ideal para almuerzo o pedido familiar.",
+        "precio": 17000,
+        "categoria": "Pastas y Pollos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Fried_Chicken_%28Unsplash%29.jpg/960px-Fried_Chicken_%28Unsplash%29.jpg",
+        "disponible": false,
+        "origen": "co",
+        "credito": {
+          "autor": "Brian Chan",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Fried_Chicken_(Unsplash).jpg"
+        }
+      },
+      "plato_16": {
+        "nombre": "Pasta a la Boloñesa",
+        "descripcion": "Pasta al dente bañada en salsa boloñesa de carne cocinada lentamente con especias y queso.",
+        "precio": 16000,
+        "categoria": "Pastas y Pollos",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Spaghetti_Bolognese_-_Figaros%2C_Brighton_2023-10-06.jpg/960px-Spaghetti_Bolognese_-_Figaros%2C_Brighton_2023-10-06.jpg",
+        "disponible": false,
+        "credito": {
+          "autor": "Andy Li",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese_-_Figaros,_Brighton_2023-10-06.jpg"
+        }
+      },
+      "plato_17": {
+        "nombre": "Tequeños",
+        "descripcion": "Palitos de masa crujiente rellenos de queso blanco derretido. Porción de 5 con salsa de la casa.",
+        "precio": 8000,
+        "categoria": "Desayunos",
+        "disponible": true,
+        "origen": "ve",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Teque%C3%B1os_fritos.jpg/960px-Teque%C3%B1os_fritos.jpg",
+        "credito": {
+          "autor": "Muago",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Teque%C3%B1os_fritos.jpg"
+        }
+      },
+      "plato_18": {
+        "nombre": "Empanadas Venezolanas",
+        "descripcion": "De harina de maíz, fritas y doraditas. Rellenas de carne mechada, pollo o queso.",
+        "precio": 4000,
+        "categoria": "Desayunos",
+        "disponible": true,
+        "origen": "ve",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Empanada_venezolana.jpg/960px-Empanada_venezolana.jpg",
+        "credito": {
+          "autor": "Muago",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Empanada_venezolana.jpg"
+        }
+      },
+      "plato_19": {
+        "nombre": "Caldo de Huevo",
+        "descripcion": "Caldo caliente con huevo, leche, cebollín y cilantro. Con arepa o pan.",
+        "precio": 7000,
+        "categoria": "Desayunos",
+        "disponible": true,
+        "origen": "co",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Changua_USDA_20241025.jpg/960px-Changua_USDA_20241025.jpg",
+        "credito": {
+          "autor": "U.S. Department of Agriculture",
+          "licencia": "Dominio público",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Changua_USDA_20241025.jpg"
+        }
+      },
+      "plato_20": {
+        "nombre": "Caldo de Carne",
+        "descripcion": "Caldo de res con papa, yuca y cilantro, cocinado lento para que levante el ánimo. Con arepa.",
+        "precio": 10000,
+        "categoria": "Desayunos",
+        "disponible": true,
+        "origen": "co",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Sancocho_en_Bogota.jpg/960px-Sancocho_en_Bogota.jpg",
+        "credito": {
+          "autor": "Anaepg86",
+          "licencia": "CC0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Sancocho_en_Bogota.jpg"
+        }
+      },
+      "plato_21": {
+        "nombre": "Caldo de Costilla",
+        "descripcion": "El clásico levantamuertos: costilla de res, papa y cilantro. Con arepa.",
+        "precio": 10000,
+        "categoria": "Desayunos",
+        "disponible": true,
+        "origen": "co",
+        "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Caldo_de_costilla.jpeg/960px-Caldo_de_costilla.jpeg",
+        "credito": {
+          "autor": "Xemenendura",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Caldo_de_costilla.jpeg"
+        }
+      }
+    },
+    "fidelidad": {
+      "puntos_por_cada_1000": 1,
+      "bono_bienvenida": 20
+    },
+    "recompensas": {
+      "rec_01": {
+        "nombre": "$3.000 de descuento",
+        "puntos": 50,
+        "descuento": 3000,
+        "activa": true
+      },
+      "rec_02": {
+        "nombre": "$8.000 de descuento",
+        "puntos": 120,
+        "descuento": 8000,
+        "activa": true
+      },
+      "rec_03": {
+        "nombre": "Almuerzo gratis (hasta $18.000)",
+        "puntos": 250,
+        "descuento": 18000,
+        "activa": true
+      }
+    }
+  }
+}
