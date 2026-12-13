@@ -220,6 +220,11 @@ textarea.campo{min-height:72px;resize:vertical}
 .prefijo{display:flex;gap:8px}.prefijo span{display:grid;place-items:center;padding:0 12px;border-radius:12px;background:var(--crema-2);font-weight:800}
 .codigo{letter-spacing:10px;text-align:center;font-size:1.4rem;font-weight:800}
 .mas-opciones{display:block;margin:14px auto 0;color:var(--muted);font-weight:700;text-decoration:underline;font-size:.88rem}
+.opc-contorno{display:grid;gap:8px;margin-top:6px}
+.opc-contorno button{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--linea);background:var(--papel);font-weight:700;font-size:1rem;text-align:left}
+.opc-contorno button:active{background:#fff6df;border-color:var(--dorado)}
+.en-pedido{font-size:.72rem;font-weight:800;color:var(--ok);background:#dcefdc;padding:3px 7px;border-radius:7px}
+.ocasional{font-size:.72rem;font-weight:700;color:#1d4f91;background:#e3ecf8;padding:3px 7px;border-radius:7px;display:inline-block;margin-top:4px}
 .creditos{font-size:.75rem;opacity:.8}.creditos summary{cursor:pointer}.creditos ul{margin:8px 0 0 16px;display:grid;gap:3px}.creditos a{color:var(--dorado-2)}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--linea);background:#fff;font-weight:700}
 .sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:16px 0}
@@ -396,6 +401,11 @@ body.m-noche .astro,body.m-madrugada .astro{background:radial-gradient(circle at
 </aside>
 
 <!-- Hoja: Cuenta / Club -->
+<aside class="hoja" id="hojaContorno" aria-label="Elige el acompañante">
+  <div class="hoja-cab"><h2 id="contornoTitulo">¿Con qué lo quieres?</h2><button class="cerrar" data-accion="cerrar-hojas" aria-label="Cerrar">×</button></div>
+  <div class="hoja-cuerpo" id="contornoCuerpo"></div>
+</aside>
+
 <aside class="hoja" id="hojaCuenta" aria-label="Mi cuenta">
   <div class="hoja-cab"><h2 id="cuentaTitulo">Club Fogón</h2><button class="cerrar" data-accion="cerrar-hojas" aria-label="Cerrar">×</button></div>
   <div class="hoja-cuerpo" id="cuentaCuerpo"></div>
@@ -429,10 +439,10 @@ const NIVELES = [
   { id: 'brasa',  nombre: 'Brasa',       min: 300, mult: 1.25, icono: '🔥' },
   { id: 'mayor',  nombre: 'Fogón Mayor', min: 800, mult: 1.5,  icono: '👑' }
 ];
-const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Especiales de Temporada'];
+const ORDEN_CATEGORIAS = ['Desayunos', 'Almuerzos y Carnes', 'Sopas y Especiales', 'Pastas y Pollos', 'Pescados', 'Especiales de Temporada'];
 const ICONOS_CATEGORIA = {
   'Desayunos': '🍳', 'Almuerzos y Carnes': '🥩', 'Sopas y Especiales': '🍲',
-  'Pastas y Pollos': '🍗', 'Especiales de Temporada': '🎄'
+  'Pastas y Pollos': '🍗', 'Pescados': '🐟', 'Especiales de Temporada': '🎄'
 };
 const METODOS_PAGO = ['Efectivo', 'Nequi', 'Daviplata'];
 const COLOR_CATEGORIA = {
@@ -440,6 +450,7 @@ const COLOR_CATEGORIA = {
   'Almuerzos y Carnes': 'radial-gradient(circle at 50% 60%,#ffd9c2 0%,#f0a074 60%,#cf6a3e 100%)',
   'Sopas y Especiales': 'radial-gradient(circle at 50% 60%,#fde3b0 0%,#e9b46a 60%,#c98a3c 100%)',
   'Pastas y Pollos': 'radial-gradient(circle at 50% 60%,#fff0cf 0%,#f3c88a 60%,#dc9a55 100%)',
+  'Pescados': 'radial-gradient(circle at 50% 60%,#e0f1f7 0%,#9fd0e3 60%,#4f97b3 100%)',
   'Especiales de Temporada': 'radial-gradient(circle at 50% 60%,#e3f2d6 0%,#a9d18e 60%,#5f9a52 100%)'
 };
 const ORIGEN = {
@@ -517,18 +528,30 @@ function saldoDisponible() { return Math.max(0, (S.puntos?.saldo || 0) - puntosR
 
 /* ---------- Carrito ---------- */
 function platosArray() { return Object.entries(S.menu || {}).map(([id, p]) => ({ id, ...p })); }
+/* Un plato con acompañante se guarda en el carrito como "plato_04::Arroz" */
+const SEP_CONTORNO = '::';
+function claveCarrito(id, contorno) { return contorno ? id + SEP_CONTORNO + contorno : id; }
+function partirClave(k) { const i = String(k).indexOf(SEP_CONTORNO); return i < 0 ? [k, ''] : [k.slice(0, i), k.slice(i + SEP_CONTORNO.length)]; }
+function contornosDe(p) {
+  if (!p || !p.contornos) return [];
+  const lista = Array.isArray(p.contornos) ? p.contornos : String(p.contornos).split(',');
+  return lista.map(x => String(x).trim()).filter(Boolean);
+}
+function cantidadPlato(id) { return Object.entries(S.carrito).filter(([k]) => partirClave(k)[0] === id).reduce((s, [, n]) => s + n, 0); }
 function lineasCarrito() {
-  return Object.entries(S.carrito).map(([id, cant]) => {
+  return Object.entries(S.carrito).map(([clave, cant]) => {
+    const [id, contorno] = partirClave(clave);
     const p = S.menu[id];
-    return p ? { id, cant, nombre: p.nombre, precio: Number(p.precio) || 0, disponible: !!p.disponible } : null;
+    return p ? { clave, id, contorno, cant, nombre: p.nombre, precio: Number(p.precio) || 0, disponible: !!p.disponible } : null;
   }).filter(Boolean);
 }
 function limpiarCarrito() {
   // Quita del carrito platos que ya no existen o dejaron de estar disponibles
   if (!S.menuCargado) return;
   let quitados = 0;
-  for (const id of Object.keys(S.carrito)) {
-    if (!S.menu[id] || !S.menu[id].disponible) { delete S.carrito[id]; quitados++; }
+  for (const clave of Object.keys(S.carrito)) {
+    const id = partirClave(clave)[0];
+    if (!S.menu[id] || !S.menu[id].disponible) { delete S.carrito[clave]; quitados++; }
   }
   if (quitados) { guardarLocal('fogon_carrito', S.carrito); toast('Algunos platos de tu pedido ya no están disponibles hoy y se quitaron.'); }
 }
@@ -543,18 +566,43 @@ function recompensaElegida() {
 function descuento() { const r = recompensaElegida(); return r ? Math.min(Number(r.descuento) || 0, subtotal()) : 0; }
 function totalFinal() { return Math.max(0, subtotal() - descuento()); }
 
-function cambiarCantidad(id, delta) {
+function cambiarCantidad(clave, delta) {
   if (!S.config.abierto) { toast('Estamos cerrados en este momento.'); return; }
+  const [id, contorno] = partirClave(clave);
   const p = S.menu[id];
   if (!p || !p.disponible) return;
-  const n = (S.carrito[id] || 0) + delta;
-  if (n <= 0) delete S.carrito[id]; else S.carrito[id] = Math.min(n, 30);
+  // Si el plato pide acompañante y aún no lo eligió, se pregunta primero
+  if (delta > 0 && !contorno && contornosDe(p).length) { abrirContornos(id); return; }
+  const n = (S.carrito[clave] || 0) + delta;
+  if (n <= 0) delete S.carrito[clave]; else S.carrito[clave] = Math.min(n, 30);
   guardarLocal('fogon_carrito', S.carrito);
   renderMenu(); renderBarra(true);
   if ($('#hojaCarrito').classList.contains('abierta')) renderCarrito();
 }
 
 /* ---------- Render: estado ---------- */
+/* ---------- Elegir acompañante (contorno) ---------- */
+function abrirContornos(id) {
+  const p = S.menu[id];
+  if (!p) return;
+  $('#contornoTitulo').textContent = '¿Con qué quieres tu ' + p.nombre + '?';
+  $('#contornoCuerpo').innerHTML = `<p style="color:var(--muted);margin-bottom:6px">Elige el acompañante:</p>
+    <div class="opc-contorno">${contornosDe(p).map(c => `<button data-accion="elegir-contorno" data-id="${esc(id)}" data-contorno="${esc(c)}">🍽️ ${esc(c)}</button>`).join('')}</div>`;
+  abrirHoja('hojaContorno');
+}
+/* Botón del plato en el menú: con acompañante muestra cuántos van y "Agregar" */
+function accionPlato(p) {
+  if (!p.disponible) return `<span class="etq-nd">No disponible hoy</span>`;
+  if (!S.config.abierto) return `<span class="etq-nd" style="color:var(--muted);background:var(--crema-2)">Cerrado</span>`;
+  if (contornosDe(p).length) {
+    const n = cantidadPlato(p.id);
+    return `${n ? `<span class="en-pedido">${n} en tu pedido</span> ` : ''}<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">${n ? 'Otro' : 'Agregar'}</button>`;
+  }
+  const cant = S.carrito[p.id] || 0;
+  if (cant) return `<div class="cant"><button data-accion="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${cant}</span><button data-accion="mas" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`;
+  return `<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">Agregar</button>`;
+}
+
 function renderEstado() {
   const c = S.config;
   const e = $('#estado');
@@ -578,18 +626,15 @@ function imagenPlato(p) {
   return `<div class="ph" aria-hidden="true" ${color ? `style="--ph:${color}"` : ''}><span>${ico}</span></div>${etiqueta}`;
 }
 function tarjetaPlato(p, i = 0) {
-  const cant = S.carrito[p.id] || 0;
-  let acc;
-  if (!p.disponible) acc = `<span class="etq-nd">No disponible hoy</span>`;
-  else if (!S.config.abierto) acc = `<span class="etq-nd" style="color:var(--muted);background:var(--crema-2)">Cerrado</span>`;
-  else if (cant) acc = `<div class="cant"><button data-accion="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${cant}</span><button data-accion="mas" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`;
-  else acc = `<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">Agregar</button>`;
+  const acc = accionPlato(p);
   const pts = p.disponible ? puntosPor(p.precio) : 0;
   return `<article class="plato ${p.disponible ? '' : 'no-disp'}" style="--i:${Math.min(i, 12)}">
     <div class="plato-img">${imagenPlato(p)}</div>
     <div class="plato-body">
       <h3>${esc(p.nombre)}</h3>
+      ${p.ocasional ? '<span class="ocasional">📅 Solo algunos días</span>' : ''}
       <p>${esc(p.descripcion)}</p>
+      ${contornosDe(p).length ? `<p style="font-size:.78rem;margin-top:2px">Con: ${contornosDe(p).map(esc).join(', ')}</p>` : ''}
       <div class="plato-pie">
         <span class="precio">${pesos(p.precio)}</span>
         ${pts > 0 ? `<span class="gana">+${pts} pts</span>` : ''}
@@ -667,10 +712,7 @@ function renderAhora() {
   el.innerHTML = `
     <div class="ahora-cab"><h2><small>🔥 Recomendado para ahora</small>${m.rec}</h2></div>
     <div class="carrusel ${animar ? 'animar' : ''}">${lista.map((p, i) => {
-      const cant = S.carrito[p.id] || 0;
-      const acc = !S.config.abierto ? `<span class="etq-nd" style="color:var(--muted);background:var(--crema-2)">Cerrado</span>`
-        : cant ? `<div class="cant"><button data-accion="menos" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${cant}</span><button data-accion="mas" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`
-        : `<button class="btn-add" data-accion="mas" data-id="${esc(p.id)}">Agregar</button>`;
+      const acc = accionPlato(p);
       return `<article class="destacado" style="--i:${i}">
         <div class="plato-img">${imagenPlato(p)}</div>
         <div class="cuerpo"><b>${esc(p.nombre)}</b><span class="gana" style="align-self:flex-start">+${puntosPor(p.precio)} pts</span>
@@ -838,8 +880,8 @@ function renderCarrito() {
   cuerpo.innerHTML = `
     <div>${lineas.map(l => `
       <div class="linea-item">
-        <div class="n"><b>${esc(l.nombre)}</b><small>${pesos(l.precio)} c/u · ${pesos(l.precio * l.cant)}</small></div>
-        <div class="cant"><button data-accion="menos" data-id="${esc(l.id)}" aria-label="Quitar uno">−</button><span>${l.cant}</span><button data-accion="mas" data-id="${esc(l.id)}" aria-label="Agregar uno">+</button></div>
+        <div class="n"><b>${esc(l.nombre)}</b>${l.contorno ? `<small style="color:var(--texto);font-weight:600">con ${esc(l.contorno)}</small>` : ''}<small>${pesos(l.precio)} c/u · ${pesos(l.precio * l.cant)}</small></div>
+        <div class="cant"><button data-accion="menos" data-id="${esc(l.clave)}" aria-label="Quitar uno">−</button><span>${l.cant}</span><button data-accion="mas" data-id="${esc(l.clave)}" aria-label="Agregar uno">+</button></div>
       </div>`).join('')}
     </div>
 
@@ -886,7 +928,7 @@ function construirMensaje(codigo) {
   t.push(`💳 *Pago:* ${S.pago}`);
   t.push('');
   t.push('*🍽️ Detalle del pedido:*');
-  for (const l of lineas) t.push(`• ${l.cant} x ${l.nombre} — ${pesos(l.precio * l.cant)}`);
+  for (const l of lineas) t.push(`• ${l.cant} x ${l.nombre}${l.contorno ? ` (con ${l.contorno})` : ''} — ${pesos(l.precio * l.cant)}`);
   t.push('');
   t.push(`Subtotal: ${pesos(subtotal())}`);
   if (r) t.push(`🎁 Recompensa: ${r.nombre} (−${pesos(descuento())}, usa ${r.puntos} pts)`);
@@ -921,7 +963,7 @@ function enviarPedido() {
       direccion: S.entrega === 'Domicilio' ? S.form.direccion.trim() : '',
       pago: S.pago,
       notas: S.form.notas.trim(),
-      items: lineasCarrito().map(l => ({ id: l.id, nombre: l.nombre, precio: l.precio, cantidad: l.cant })),
+      items: lineasCarrito().map(l => ({ id: l.id, nombre: l.nombre, precio: l.precio, cantidad: l.cant, contorno: l.contorno || null })),
       subtotal: subtotal(),
       descuento: descuento(),
       total: totalFinal(),
@@ -1246,8 +1288,16 @@ document.addEventListener('click', async ev => {
       const p = S.menu[el.dataset.id];
       const r = el.getBoundingClientRect();
       const fantasma = { getBoundingClientRect: () => r };
-      if (p && p.disponible && S.config.abierto) celebrar(fantasma, puntosPor(p.precio));
+      if (p && p.disponible && S.config.abierto && !contornosDe(p).length) celebrar(fantasma, puntosPor(p.precio));
       cambiarCantidad(el.dataset.id, 1); break;
+    }
+    case 'elegir-contorno': {
+      const p = S.menu[el.dataset.id];
+      const clave = claveCarrito(el.dataset.id, el.dataset.contorno);
+      cambiarCantidad(clave, 1);
+      cerrarHojas();
+      if (p) toast(`Agregaste ${p.nombre} con ${el.dataset.contorno} 🔥`, 2200);
+      break;
     }
     case 'menos': cambiarCantidad(el.dataset.id, -1); break;
     case 'ir-cat': {
