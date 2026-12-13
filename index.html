@@ -1110,9 +1110,8 @@ async function entrarConGoogle() {
   if (!FB) return;
   const proveedor = new FB.GoogleAuthProvider();
   proveedor.setCustomParameters({ prompt: 'select_account' });
-  const instaladaApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   try {
-    if (instaladaApp) { await FB.signInWithRedirect(FB.auth, proveedor); return; }
+    // Ventana emergente siempre: el método de redirección pierde la sesión en Chrome cuando el sitio no está en el dominio de Firebase
     await FB.signInWithPopup(FB.auth, proveedor);
   } catch (e) {
     if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') {
