@@ -225,6 +225,12 @@ textarea.campo{min-height:72px;resize:vertical}
 .opc-contorno button:active{background:#fff6df;border-color:var(--dorado)}
 .en-pedido{font-size:.72rem;font-weight:800;color:var(--ok);background:#dcefdc;padding:3px 7px;border-radius:7px}
 .ocasional{font-size:.72rem;font-weight:700;color:#1d4f91;background:#e3ecf8;padding:3px 7px;border-radius:7px;display:inline-block;margin-top:4px}
+footer .legal a{color:var(--dorado-2);font-weight:600}
+.consent{font-size:.78rem;color:var(--muted);text-align:center;margin-top:10px;line-height:1.45}
+.consent a,.aviso-mini a{color:var(--terracota);font-weight:600}
+.aviso-cookies{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:60;max-width:620px;margin:0 auto;background:var(--carbon);color:var(--crema);border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;font-size:.86rem;line-height:1.4}
+.aviso-cookies a{color:var(--dorado-2);font-weight:700}
+.aviso-cookies button{flex:none;background:var(--dorado);color:var(--carbon);border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:.88rem}
 .creditos{font-size:.75rem;opacity:.8}.creditos summary{cursor:pointer}.creditos ul{margin:8px 0 0 16px;display:grid;gap:3px}.creditos a{color:var(--dorado-2)}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--linea);background:#fff;font-weight:700}
 .sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:16px 0}
@@ -378,9 +384,19 @@ body.m-noche .astro,body.m-madrugada .astro{background:radial-gradient(circle at
     <div><button class="btn btn-fantasma oculto" id="btnInstalar">📲 Instalar la app</button></div>
     <small id="pieIos" class="oculto">En iPhone: toca Compartir y luego “Agregar a inicio” para instalar la app.</small>
     <details class="creditos" id="creditos"><summary>Créditos de las fotos de referencia</summary><ul id="listaCreditos"></ul></details>
+    <small class="legal"><a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a> · <a href="cookies.html">Cookies</a></small>
     <small>© <span id="anio"></span> El Fogón de Nacha · Comida casera con amor.</small>
   </div>
 </footer>
+
+<div class="aviso-cookies oculto" id="avisoCookies" role="region" aria-label="Aviso de cookies">
+  <span>🍪 Solo guardamos en tu celular lo necesario para tu pedido y tu sesión. Sin publicidad ni rastreo. <a href="cookies.html">Más info</a></span>
+  <button id="cerrarAvisoCookies">Entendido</button>
+</div>
+<script>
+(function(){var a=document.getElementById('avisoCookies');try{if(!localStorage.getItem('fogon_aviso_cookies'))a.classList.remove('oculto')}catch(e){}
+document.getElementById('cerrarAvisoCookies').onclick=function(){try{localStorage.setItem('fogon_aviso_cookies','1')}catch(e){}a.classList.add('oculto')};})();
+</script>
 
 <!-- Barra flotante del carrito -->
 <button class="barra-carrito" id="barraCarrito" data-accion="abrir-carrito" aria-label="Ver pedido">
@@ -906,7 +922,8 @@ function renderCarrito() {
       <div class="tot"><span>Total</span><span>${pesos(totalFinal())}</span></div>
       ${S.user ? `<div class="gan"><span>⭐ Puntos que ganarás</span><span>+${pts}</span></div>` : ''}
     </div>
-    ${S.user ? `<p class="aviso-mini">Tus puntos se suman cuando el restaurante confirme la entrega del pedido.</p>` : ''}`;
+    ${S.user ? `<p class="aviso-mini">Tus puntos se suman cuando el restaurante confirme la entrega del pedido.</p>` : ''}
+    <p class="aviso-mini">Al enviar tu pedido aceptas los <a href="terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</p>`;
 
   const btn = $('#btnEnviar');
   btn.disabled = !S.config.abierto;
@@ -1035,7 +1052,8 @@ function renderCuenta() {
       <div class="grupo"><label for="pTel">Celular (opcional)</label><input class="campo" id="pTel" inputmode="tel" value="${esc(S.perfil?.telefono || '')}"></div>
       <div class="grupo"><label for="pDir">Dirección predeterminada</label><input class="campo" id="pDir" value="${esc(S.perfil?.direccion || '')}"></div>
       <button class="btn btn-primario btn-bloque" style="margin-top:16px" data-accion="guardar-perfil">Guardar datos</button>
-      <button class="btn btn-linea btn-bloque" style="margin-top:10px" data-accion="salir">Cerrar sesión</button>`;
+      <button class="btn btn-linea btn-bloque" style="margin-top:10px" data-accion="salir">Cerrar sesión</button>
+      <p style="text-align:center;margin-top:16px;font-size:.85rem"><button class="link" data-accion="eliminar-cuenta">Eliminar mi cuenta</button> · <a class="link" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>`;
   }
 
   c.innerHTML = `
@@ -1091,6 +1109,7 @@ function renderAuth(mensajeError = '') {
     ${registro ? `<div class="bono"><span style="font-size:1.6rem">🎁</span><span>Entra con un toque y recibe <b>${bono} puntos</b> de bienvenida. Gana ${S.fidelidad.puntos_por_cada_1000 || 1} punto por cada $1.000.</span></div>` : ''}
     <button class="btn-ingreso" data-accion="google">${ICONO_GOOGLE} Continuar con Google</button>
     <button class="btn-ingreso tel" data-accion="auth" data-modo="telefono">${ICONO_TEL} Continuar con mi celular</button>
+    <p class="consent">Al continuar aceptas los <a href="terminos.html" target="_blank" rel="noopener">Términos</a> y autorizas el uso de tus datos según la <a href="privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</p>
     <p class="error" id="authError">${esc(mensajeError)}</p>
     ${S.verCorreo ? `
     <div class="sep">con tu correo</div>
@@ -1335,6 +1354,12 @@ document.addEventListener('click', async ev => {
         S.form.nombre = datos.nombre || S.form.nombre; S.form.direccion = datos.direccion || S.form.direccion; guardarLocal('fogon_form', S.form);
         toast('Datos guardados ✅');
       } catch { toast('No se pudieron guardar los datos.'); }
+      break;
+    }
+    case 'eliminar-cuenta': {
+      const quien = S.user ? (S.user.email || S.user.phoneNumber || S.user.uid) : '';
+      const txt = `Hola, quiero eliminar mi cuenta del Club de El Fogón de Nacha y todos mis datos. Mi cuenta: ${quien}`;
+      window.open(`https://wa.me/${soloDigitos(S.config.whatsapp)}?text=${encodeURIComponent(txt)}`, '_blank');
       break;
     }
     case 'salir': await FB.signOut(FB.auth); S.tabCuenta = 'recompensas'; cerrarHojas(); toast('Sesión cerrada. ¡Vuelve pronto!'); break;
