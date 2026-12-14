@@ -3,7 +3,7 @@
    - Archivos estáticos (íconos, SDK de Firebase, fuentes): copia guardada y se actualiza en segundo plano.
    - Los datos en vivo de Firebase (menú, puntos, pedidos) NUNCA se guardan en caché.
    Cambia VERSION cada vez que publiques cambios para forzar la actualización. */
-const VERSION = 'fogon-v3';
+const VERSION = 'fogon-v4';
 const ESTATICOS = [
   './',
   './index.html',
